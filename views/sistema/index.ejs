@@ -1,0 +1,300 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<div class="container-fluid">
+  <div class="row">
+    <%- include('../partials/sidebar') %>
+
+    <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+      <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Sistema</h1>
+      </div>
+
+      <!-- Toast -->
+      <div class="position-fixed bottom-0 end-0 p-3" style="z-index:9999">
+        <div id="toastMsg" class="toast align-items-center text-white border-0" role="alert">
+          <div class="d-flex">
+            <div class="toast-body" id="toastBody"></div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+
+        <!-- ─── Card: Status WhatsApp ──────────────────────────────────────── -->
+        <div class="col-lg-6">
+          <div class="card shadow-sm h-100">
+            <div class="card-header d-flex align-items-center gap-2">
+              <i data-lucide="message-circle" style="width:18px;"></i>
+              <strong>WhatsApp</strong>
+            </div>
+            <div class="card-body">
+
+              <!-- Status badge -->
+              <div class="d-flex align-items-center gap-2 mb-3">
+                <span class="fw-bold text-muted small">Status:</span>
+                <span id="statusBadge" class="badge fs-6">–</span>
+              </div>
+
+              <!-- QR Code (visível apenas quando AGUARDANDO_QR) -->
+              <div id="qrContainer" class="text-center mb-3" style="display:none;">
+                <p class="small text-muted mb-2">Escaneie o QR code com o WhatsApp do seu celular:</p>
+                <img id="qrImg" src="" alt="QR Code WhatsApp" class="img-fluid border rounded" style="max-width:240px;">
+              </div>
+
+              <!-- Número autorizado -->
+              <div class="mb-3">
+                <label class="form-label small fw-bold text-muted">Número Autorizado</label>
+                <div class="input-group">
+                  <input type="text" id="inputNumero" class="form-control"
+                         placeholder="Ex: 5511999999999 (sem +)"
+                         value="<%= numero %>" maxlength="15">
+                  <button class="btn btn-outline-secondary" id="btnSalvarNumero">Salvar</button>
+                </div>
+                <div class="form-text">Formato internacional sem +. Ex: 5511999999999</div>
+              </div>
+
+              <!-- Bot ativo -->
+              <div class="d-flex align-items-center gap-3 mb-3">
+                <span class="small fw-bold text-muted">Bot ativo:</span>
+                <div class="form-check form-switch mb-0">
+                  <input class="form-check-input" type="checkbox" role="switch"
+                         id="switchAtivo" <%= ativo ? 'checked' : '' %>>
+                  <label class="form-check-label" for="switchAtivo" id="labelAtivo">
+                    <%= ativo ? 'Ativado' : 'Desativado' %>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Ações de conexão -->
+              <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-outline-secondary" id="btnDesconectar">
+                  <i data-lucide="plug-zap" style="width:14px;"></i> Desconectar
+                </button>
+                <button class="btn btn-sm btn-outline-secondary" id="btnReconectar">
+                  <i data-lucide="refresh-cw" style="width:14px;"></i> Novo QR / Reconectar
+                </button>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- ─── Card: Configurações de Alertas ────────────────────────────── -->
+        <div class="col-lg-6">
+          <div class="card shadow-sm h-100">
+            <div class="card-header d-flex align-items-center gap-2">
+              <i data-lucide="bell" style="width:18px;"></i>
+              <strong>Alertas Automáticos</strong>
+            </div>
+            <div class="card-body">
+
+              <div class="mb-4">
+                <label class="form-label small fw-bold text-muted">
+                  Avisar contas fixas com antecedência de (dias)
+                </label>
+                <div class="input-group" style="max-width:200px;">
+                  <input type="number" id="inputAlertaDias" class="form-control"
+                         value="<%= alertaDias %>" min="0" max="30">
+                  <button class="btn btn-outline-secondary" id="btnSalvarAlertaDias">Salvar</button>
+                </div>
+                <div class="form-text">0 = apenas no dia do vencimento. Máximo: 30 dias.</div>
+              </div>
+
+              <h6 class="fw-bold text-muted small mb-2">Envios automáticos agendados:</h6>
+              <ul class="list-unstyled small text-muted">
+                <li class="mb-1">
+                  <i data-lucide="clock" style="width:14px;" class="me-1"></i>
+                  <strong>Diário às 8h</strong> — alertas de contas vencendo ou em atraso
+                </li>
+                <li class="mb-1">
+                  <i data-lucide="calendar" style="width:14px;" class="me-1"></i>
+                  <strong>Dia 1 de cada mês às 9h</strong> — resumo financeiro do mês anterior
+                </li>
+                <li class="mb-1">
+                  <i data-lucide="credit-card" style="width:14px;" class="me-1"></i>
+                  <strong>Dia 5 de cada mês às 9h</strong> — faturas dos cartões de crédito
+                </li>
+              </ul>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- ─── Card: Comandos disponíveis ────────────────────────────────── -->
+        <div class="col-12">
+          <div class="card shadow-sm">
+            <div class="card-header d-flex align-items-center gap-2">
+              <i data-lucide="terminal" style="width:18px;"></i>
+              <strong>Comandos WhatsApp</strong>
+            </div>
+            <div class="card-body p-0">
+              <table class="table table-sm table-hover mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th style="width:220px;">Comando</th>
+                    <th>Descrição</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>!resumo</code></td>
+                    <td>Resumo financeiro geral do mês atual</td>
+                  </tr>
+                  <tr>
+                    <td><code>!resumo [banco]</code></td>
+                    <td>Resumo filtrado por banco (ex: <code>!resumo Nubank</code>)</td>
+                  </tr>
+                  <tr>
+                    <td><code>!saldo</code></td>
+                    <td>Saldo atual de todos os bancos</td>
+                  </tr>
+                  <tr>
+                    <td><code>!cartoes</code></td>
+                    <td>Fatura e limite disponível de cada cartão de crédito</td>
+                  </tr>
+                  <tr>
+                    <td><code>!fixas</code></td>
+                    <td>Contas fixas do mês (vencidas, pendentes e pagas)</td>
+                  </tr>
+                  <tr>
+                    <td><code>!gasto valor desc banco</code></td>
+                    <td>Registrar novo gasto variável com confirmação. Ex: <code>!gasto 45,90 Almoço Nubank</code></td>
+                  </tr>
+                  <tr>
+                    <td><code>!ajuda</code></td>
+                    <td>Lista todos os comandos disponíveis</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /row -->
+    </main>
+  </div>
+</div>
+
+<%- include('../partials/scripts') %>
+
+<script>
+const csrf     = document.querySelector('meta[name="csrf-token"]').content
+const toastEl  = document.getElementById('toastMsg')
+const toastInst = new bootstrap.Toast(toastEl)
+
+function showToast(msg, tipo = 'success') {
+  toastEl.className = `toast align-items-center text-white border-0 bg-${tipo}`
+  document.getElementById('toastBody').textContent = msg
+  toastInst.show()
+}
+
+// ─── Status polling ───────────────────────────────────────────────────────────
+
+const STATUS_LABEL = {
+  CONECTADO:     { label: 'Conectado',       cls: 'bg-success' },
+  AGUARDANDO_QR: { label: 'Aguardando QR',   cls: 'bg-warning text-dark' },
+  DESCONECTADO:  { label: 'Desconectado',    cls: 'bg-secondary' }
+}
+
+async function atualizarStatus() {
+  try {
+    const res  = await fetch('/sistema/api/status')
+    const data = await res.json()
+
+    const badge      = document.getElementById('statusBadge')
+    const qrContainer = document.getElementById('qrContainer')
+    const qrImg       = document.getElementById('qrImg')
+
+    const info = STATUS_LABEL[data.status] || { label: data.status, cls: 'bg-secondary' }
+    badge.textContent = info.label
+    badge.className   = `badge fs-6 ${info.cls}`
+
+    if (data.status === 'AGUARDANDO_QR' && data.qr) {
+      qrImg.src              = data.qr
+      qrContainer.style.display = ''
+    } else {
+      qrContainer.style.display = 'none'
+    }
+  } catch { /* silencioso */ }
+}
+
+atualizarStatus()
+setInterval(atualizarStatus, 4000)
+
+// ─── Salvar número ────────────────────────────────────────────────────────────
+
+document.getElementById('btnSalvarNumero').addEventListener('click', async () => {
+  const numero = document.getElementById('inputNumero').value.trim()
+  try {
+    const res  = await fetch('/sistema/numero', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+      body:    JSON.stringify({ numero })
+    })
+    const data = await res.json()
+    if (!res.ok) { showToast(data.erro || 'Erro ao salvar.', 'danger'); return }
+    showToast('Número salvo com sucesso.')
+  } catch { showToast('Erro de comunicação.', 'danger') }
+})
+
+// ─── Toggle bot ativo ─────────────────────────────────────────────────────────
+
+document.getElementById('switchAtivo').addEventListener('change', async function () {
+  try {
+    const res  = await fetch('/sistema/toggle', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf }
+    })
+    const data = await res.json()
+    if (!res.ok) { showToast('Erro ao alterar estado.', 'danger'); this.checked = !this.checked; return }
+    document.getElementById('labelAtivo').textContent = data.ativo ? 'Ativado' : 'Desativado'
+    showToast(data.ativo ? 'Bot ativado.' : 'Bot desativado.')
+  } catch { showToast('Erro de comunicação.', 'danger') }
+})
+
+// ─── Desconectar / Reconectar ────────────────────────────────────────────────
+
+document.getElementById('btnDesconectar').addEventListener('click', async () => {
+  if (!confirm('Desconectar o WhatsApp? O bot ficará offline.')) return
+  try {
+    const res = await fetch('/sistema/desconectar', {
+      method: 'POST', headers: { 'X-CSRF-Token': csrf }
+    })
+    const data = await res.json()
+    if (!res.ok) { showToast(data.erro || 'Erro ao desconectar.', 'danger'); return }
+    showToast('WhatsApp desconectado.')
+    atualizarStatus()
+  } catch { showToast('Erro de comunicação.', 'danger') }
+})
+
+document.getElementById('btnReconectar').addEventListener('click', async () => {
+  if (!confirm('Isso irá apagar a sessão atual e gerar um novo QR code. Confirmar?')) return
+  try {
+    const res = await fetch('/sistema/reconectar', {
+      method: 'POST', headers: { 'X-CSRF-Token': csrf }
+    })
+    const data = await res.json()
+    if (!res.ok) { showToast(data.erro || 'Erro ao reconectar.', 'danger'); return }
+    showToast('Reconectando... aguarde o QR code.')
+    atualizarStatus()
+  } catch { showToast('Erro de comunicação.', 'danger') }
+})
+
+// ─── Salvar dias de alerta ────────────────────────────────────────────────────
+
+document.getElementById('btnSalvarAlertaDias').addEventListener('click', async () => {
+  const dias = document.getElementById('inputAlertaDias').value
+  try {
+    const res  = await fetch('/sistema/alerta-dias', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+      body:    JSON.stringify({ dias })
+    })
+    const data = await res.json()
+    if (!res.ok) { showToast(data.erro || 'Erro ao salvar.', 'danger'); return }
+    showToast('Configuração salva.')
+  } catch { showToast('Erro de comunicação.', 'danger') }
+})
+</script>

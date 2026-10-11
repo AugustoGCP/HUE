@@ -1,0 +1,374 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<%
+  const fmtBRL = v => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+  const fmtMes = m => { const [y, mo] = m.split('-'); return new Date(y, mo - 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }) }
+%>
+
+<div class="container-fluid">
+  <div class="row">
+    <%- include('../partials/sidebar') %>
+
+    <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+      <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Cartões de Crédito</h1>
+      </div>
+
+      <% if (cartoes.length === 0) { %>
+        <div class="alert alert-info">
+          Nenhum cartão cadastrado. Acesse <a href="/cadastro/financeiro" class="alert-link">Cadastro Financeiro</a> para adicionar um cartão.
+        </div>
+      <% } else { %>
+
+        <!-- Cards dos cartões -->
+        <div class="row g-3 mb-4">
+          <% cartoes.forEach(c => { %>
+            <div class="col-md-4">
+              <div class="card shadow-sm h-100 cartao-card"
+                   data-cartao-id="<%= c.id %>"
+                   data-cartao-nome="<%= c.nome.replace(/"/g, '&quot;') %>"
+                   style="cursor:pointer; border: 2px solid transparent;">
+                <div class="card-body">
+                  <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h6 class="card-title fw-bold mb-0">
+                      <i data-lucide="credit-card" style="width:16px;" class="me-1"></i><%= c.nome %>
+                    </h6>
+                    <span class="badge bg-secondary">vence dia <%= c.diaVencimento %></span>
+                  </div>
+                  <div class="mb-1 small text-muted">
+                    Limite: <strong class="text-dark"><%= fmtBRL(c.limite) %></strong>
+                    &nbsp;·&nbsp;
+                    Disponível: <strong class="limite-disponivel <%= c.limiteDisponivel < 0 ? 'text-danger' : 'text-success' %>"><%= fmtBRL(c.limiteDisponivel) %></strong>
+                  </div>
+                  <div class="mb-1 small text-muted">
+                    Fatura <%= fmtMes(mesAtual) %>:
+                    <strong class="fatura-valor <%= c.faturaAtual > 0 ? 'text-danger' : 'text-muted' %>"><%= fmtBRL(c.faturaAtual) %></strong>
+                  </div>
+                  <% if (c.banco) { %>
+                    <div class="small text-muted">Banco: <%= c.banco.nome %></div>
+                  <% } %>
+                </div>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+
+        <!-- Painel de lançamentos do cartão selecionado -->
+        <div id="painelLancamentos" style="display:none;">
+          <div class="card shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center">
+              <h6 class="mb-0 fw-bold" id="tituloLancamentos">Lançamentos</h6>
+              <button class="btn btn-sm btn-outline-secondary"
+                      data-bs-toggle="modal" data-bs-target="#modalNovoLancamento">
+                + Novo Lançamento
+              </button>
+            </div>
+            <div class="card-body p-0">
+              <table class="table table-sm table-hover mb-0 w-100">
+                <thead class="table-light">
+                  <tr>
+                    <th>Descrição</th>
+                    <th>Tipo</th>
+                    <th>Valor/mês</th>
+                    <th>Início</th>
+                    <th>Parcelas</th>
+                    <th>Categoria</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="bodyLancamentos">
+                  <tr><td colspan="7" class="text-center text-muted py-3">Selecione um cartão acima</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      <% } %>
+
+      <!-- Toast -->
+      <div class="position-fixed bottom-0 end-0 p-3" style="z-index:9999">
+        <div id="toastMsg" class="toast align-items-center text-white border-0" role="alert">
+          <div class="d-flex">
+            <div class="toast-body" id="toastBody"></div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal: Novo Lançamento -->
+      <div class="modal fade" id="modalNovoLancamento" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title">Novo Lançamento — <span id="modalCartaoNome"></span></h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="formNovoLancamento" novalidate>
+              <div class="modal-body">
+
+                <div class="mb-3">
+                  <label class="form-label small fw-bold text-muted">Descrição</label>
+                  <input type="text" id="inputDescricao" class="form-control" placeholder="Ex: Netflix" required maxlength="200">
+                </div>
+
+                <div class="row g-2 mb-3">
+                  <div class="col-6">
+                    <label class="form-label small fw-bold text-muted">Valor (R$)</label>
+                    <input type="text" id="inputValor" inputmode="decimal" class="form-control" placeholder="0,00" required>
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label small fw-bold text-muted">Tipo</label>
+                    <select id="inputTipo" class="form-select">
+                      <option value="RECORRENTE">Recorrente (mensal)</option>
+                      <option value="PARCELADO">Parcelado</option>
+                      <option value="UNICO">Único (uma vez)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="row g-2 mb-3">
+                  <div class="col-6" id="groupParcelas" style="display:none;">
+                    <label class="form-label small fw-bold text-muted">Número de Parcelas</label>
+                    <input type="number" id="inputParcelas" class="form-control" placeholder="Ex: 12" min="2">
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label small fw-bold text-muted">Mês de Início</label>
+                    <input type="month" id="inputMesInicio" class="form-control" value="<%= mesAtual %>">
+                  </div>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label small fw-bold text-muted">Categoria</label>
+                  <select id="inputCategoria" class="form-select">
+                    <option value="">Sem categoria</option>
+                    <% categorias.forEach(cat => { %>
+                      <option value="<%= cat.id %>"><%= cat.nome %></option>
+                    <% }) %>
+                  </select>
+                </div>
+
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Salvar</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal: Confirmar Exclusão de Lançamento -->
+      <div class="modal fade" id="modalExcluirLancamento" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title">Excluir Lançamento</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+              <p>Excluir <strong id="excluirLancNome"></strong>?</p>
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-outline-secondary btn-sm w-50" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-danger btn-sm w-50" id="btnConfirmarExcluirLanc">Excluir</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<%- include('../partials/scripts') %>
+
+<script>
+const csrf       = document.querySelector('meta[name="csrf-token"]').content
+const TIPOS_LABEL = { RECORRENTE: 'Recorrente', PARCELADO: 'Parcelado', UNICO: 'Único' }
+const mesAtual   = '<%= mesAtual %>'
+
+let cartaoAtual         = null
+let lancamentoExcluirId = null
+
+const toastEl   = document.getElementById('toastMsg')
+const toastBody = document.getElementById('toastBody')
+const toastInst = new bootstrap.Toast(toastEl)
+
+function showToast(msg, tipo = 'success') {
+  toastEl.className = `toast align-items-center text-white border-0 bg-${tipo}`
+  toastBody.textContent = msg
+  toastInst.show()
+}
+
+function fmtBRL(v) {
+  return Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+}
+
+function fmtMes(m) {
+  const [y, mo] = m.split('-')
+  return new Date(Number(y), Number(mo) - 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })
+}
+
+function toggleParcelas() {
+  const tipo = document.getElementById('inputTipo').value
+  document.getElementById('groupParcelas').style.display = tipo === 'PARCELADO' ? '' : 'none'
+}
+
+function selecionarCartao(id, nome) {
+  document.querySelectorAll('.cartao-card').forEach(el => {
+    el.style.border = '2px solid transparent'
+  })
+  document.querySelector(`.cartao-card[data-cartao-id="${id}"]`).style.border = '2px solid #0d6efd'
+
+  cartaoAtual = { id, nome }
+  document.getElementById('painelLancamentos').style.display = ''
+  document.getElementById('tituloLancamentos').textContent   = `Lançamentos — ${nome}`
+  document.getElementById('modalCartaoNome').textContent     = nome
+
+  carregarLancamentos(id)
+}
+
+async function carregarLancamentos(cartaoId) {
+  const tbody = document.getElementById('bodyLancamentos')
+  tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">Carregando...</td></tr>'
+
+  try {
+    const res  = await fetch(`/financeiro/api/cartoes/${cartaoId}/lancamentos`)
+    const data = await res.json()
+
+    if (!Array.isArray(data) || data.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-3">Nenhum lançamento cadastrado</td></tr>'
+      return
+    }
+
+    tbody.innerHTML = data.map(l => `
+      <tr>
+        <td>${l.descricao}</td>
+        <td><span class="badge bg-secondary">${TIPOS_LABEL[l.tipo] ?? l.tipo}</span></td>
+        <td>${fmtBRL(l.valor)}</td>
+        <td>${fmtMes(l.mesInicio)}</td>
+        <td>${l.tipo === 'PARCELADO' ? l.totalParcelas + 'x' : '—'}</td>
+        <td>${l.categoria ? l.categoria.nome : '—'}</td>
+        <td>
+          <button class="btn btn-sm btn-outline-danger"
+                  data-lanc-id="${l.id}"
+                  data-lanc-desc="${l.descricao.replace(/"/g, '&quot;')}">
+            <i data-lucide="trash-2" style="width:14px;"></i>
+          </button>
+        </td>
+      </tr>
+    `).join('')
+
+    lucide.createIcons()
+  } catch {
+    tbody.innerHTML = '<tr><td colspan="7" class="text-danger text-center">Erro ao carregar lançamentos.</td></tr>'
+  }
+}
+
+// ─── Formulário: Novo Lançamento ─────────────────────────────────────────────
+
+document.getElementById('formNovoLancamento').addEventListener('submit', async (e) => {
+  e.preventDefault()
+  if (!cartaoAtual) return
+
+  const body = {
+    descricao:     document.getElementById('inputDescricao').value.trim(),
+    valor:         document.getElementById('inputValor').value.replace(',', '.'),
+    tipo:          document.getElementById('inputTipo').value,
+    totalParcelas: document.getElementById('inputParcelas').value || null,
+    mesInicio:     document.getElementById('inputMesInicio').value || mesAtual,
+    categoriaId:   document.getElementById('inputCategoria').value || null
+  }
+
+  try {
+    const res = await fetch(`/financeiro/api/cartoes/${cartaoAtual.id}/lancamentos`, {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+      body:    JSON.stringify(body)
+    })
+    const data = await res.json()
+    if (!res.ok) { showToast(data.erro || 'Erro ao salvar.', 'danger'); return }
+
+    bootstrap.Modal.getInstance(document.getElementById('modalNovoLancamento')).hide()
+    document.getElementById('formNovoLancamento').reset()
+    document.getElementById('groupParcelas').style.display = 'none'
+    document.getElementById('inputMesInicio').value = mesAtual
+
+    showToast('Lançamento adicionado.')
+    carregarLancamentos(cartaoAtual.id)
+    atualizarFaturaCard(cartaoAtual.id)
+  } catch {
+    showToast('Erro de comunicação.', 'danger')
+  }
+})
+
+// ─── Exclusão de Lançamento ───────────────────────────────────────────────────
+
+function confirmarExcluirLancamento(id, nome) {
+  lancamentoExcluirId = id
+  document.getElementById('excluirLancNome').textContent = nome
+  bootstrap.Modal.getOrCreateInstance(document.getElementById('modalExcluirLancamento')).show()
+}
+
+document.getElementById('btnConfirmarExcluirLanc').addEventListener('click', async () => {
+  if (!lancamentoExcluirId) return
+
+  try {
+    const res = await fetch(`/financeiro/api/cartoes/lancamentos/${lancamentoExcluirId}`, {
+      method:  'DELETE',
+      headers: { 'X-CSRF-Token': csrf }
+    })
+    const data = await res.json()
+    if (!res.ok) { showToast(data.erro || 'Erro ao excluir.', 'danger'); return }
+
+    bootstrap.Modal.getInstance(document.getElementById('modalExcluirLancamento')).hide()
+    showToast('Lançamento removido.')
+    carregarLancamentos(cartaoAtual.id)
+    atualizarFaturaCard(cartaoAtual.id)
+  } catch {
+    showToast('Erro de comunicação.', 'danger')
+  }
+})
+
+// ─── Event listeners (substituem inline onclick/onchange — CSP script-src-attr 'none') ──
+
+document.querySelectorAll('.cartao-card').forEach(el => {
+  el.addEventListener('click', function () {
+    selecionarCartao(parseInt(this.dataset.cartaoId, 10), this.dataset.cartaoNome)
+  })
+})
+
+document.getElementById('inputTipo').addEventListener('change', toggleParcelas)
+
+document.getElementById('bodyLancamentos').addEventListener('click', e => {
+  const btn = e.target.closest('.btn-outline-danger[data-lanc-id]')
+  if (!btn) return
+  confirmarExcluirLancamento(parseInt(btn.dataset.lancId, 10), btn.dataset.lancDesc)
+})
+
+// ─── Atualiza fatura do card após criar/remover lançamento ────────────────────
+
+async function atualizarFaturaCard(cartaoId) {
+  try {
+    const res = await fetch(`/financeiro/api/cartoes/${cartaoId}/fatura`)
+    if (!res.ok) return
+    const data = await res.json()
+    const card = document.querySelector(`.cartao-card[data-cartao-id="${cartaoId}"]`)
+    if (!card) return
+
+    const faturaEl = card.querySelector('.fatura-valor')
+    if (faturaEl) {
+      faturaEl.textContent = fmtBRL(data.faturaAtual)
+      faturaEl.className   = `fatura-valor fw-bold ${data.faturaAtual > 0 ? 'text-danger' : 'text-muted'}`
+    }
+
+    const limiteEl = card.querySelector('.limite-disponivel')
+    if (limiteEl) {
+      limiteEl.textContent = fmtBRL(data.limiteDisponivel)
+      limiteEl.className   = `limite-disponivel fw-bold ${data.limiteDisponivel < 0 ? 'text-danger' : 'text-success'}`
+    }
+  } catch { /* silencioso */ }
+}
+</script>

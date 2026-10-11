@@ -1,0 +1,462 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<div class="container-fluid">
+  <div class="row">
+    <%- include('../partials/sidebar') %>
+
+    <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+      <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Cadastro Saúde</h1>
+      </div>
+
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <ul class="nav nav-tabs mb-4" id="cadastroSaudeTabs" role="tablist">
+            <li class="nav-item">
+              <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#alimentos" type="button">
+                <i data-lucide="apple" class="align-text-bottom me-1" style="width:16px;"></i> Alimentos
+              </button>
+            </li>
+            <li class="nav-item">
+              <button class="nav-link" data-bs-toggle="tab" data-bs-target="#exerciciosCat" type="button">
+                <i data-lucide="dumbbell" class="align-text-bottom me-1" style="width:16px;"></i> Exercícios
+              </button>
+            </li>
+          </ul>
+
+          <div class="tab-content">
+
+            <!-- ══════════════════════════════════════════════════════════════════
+                 Tab: Alimentos
+            ═══════════════════════════════════════════════════════════════════ -->
+            <div class="tab-pane fade show active" id="alimentos" x-data="alimentoCrud()">
+
+              <div class="row">
+                <!-- Formulário -->
+                <div class="col-md-4">
+                  <h6 class="fw-bold mb-3 small text-muted text-uppercase">
+                    <span x-text="editando ? 'Editar Alimento' : 'Novo Alimento'"></span>
+                  </h6>
+                  <form @submit.prevent="salvar" novalidate>
+
+                    <div class="mb-2">
+                      <label class="form-label small fw-bold text-muted">Nome <span class="text-danger">*</span></label>
+                      <input type="text" x-model="form.nome" class="form-control shadow-sm" placeholder="Ex: Frango cozido" required maxlength="100">
+                    </div>
+
+                    <div class="row g-2 mb-2">
+                      <div class="col-6">
+                        <label class="form-label small fw-bold text-muted">Calorias (kcal) <span class="text-danger">*</span></label>
+                        <input type="text" inputmode="decimal" x-model="form.calorias" class="form-control form-control-sm" placeholder="0">
+                      </div>
+                      <div class="col-6">
+                        <label class="form-label small fw-bold text-muted">Proteína (g) <span class="text-danger">*</span></label>
+                        <input type="text" inputmode="decimal" x-model="form.proteina" class="form-control form-control-sm" placeholder="0">
+                      </div>
+                      <div class="col-6">
+                        <label class="form-label small fw-bold text-muted">Carboidrato (g) <span class="text-danger">*</span></label>
+                        <input type="text" inputmode="decimal" x-model="form.carboidrato" class="form-control form-control-sm" placeholder="0">
+                      </div>
+                      <div class="col-6">
+                        <label class="form-label small fw-bold text-muted">Gordura (g) <span class="text-danger">*</span></label>
+                        <input type="text" inputmode="decimal" x-model="form.gordura" class="form-control form-control-sm" placeholder="0">
+                      </div>
+                    </div>
+
+                    <p class="small text-muted mb-1">Opcionais (por 100g)</p>
+                    <div class="row g-2 mb-3">
+                      <template x-for="campo in opcionais" :key="campo.key">
+                        <div class="col-6">
+                          <label class="form-label small text-muted" x-text="campo.label"></label>
+                          <input type="text" inputmode="decimal" x-model="form[campo.key]" class="form-control form-control-sm" placeholder="0">
+                        </div>
+                      </template>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                      <button type="submit" class="btn btn-primary btn-sm flex-fill">Salvar</button>
+                      <button type="button" class="btn btn-outline-secondary btn-sm" x-show="editando" @click="cancelar()">Cancelar</button>
+                    </div>
+                  </form>
+                </div>
+
+                <!-- Tabela -->
+                <div class="col-md-8 border-start px-4">
+                  <input type="search" x-model="busca" class="form-control form-control-sm mb-2" placeholder="Filtrar alimentos...">
+                  <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle">
+                      <thead class="table-light">
+                        <tr>
+                          <th>Nome</th>
+                          <th>kcal</th>
+                          <th>Prot.</th>
+                          <th>Carb.</th>
+                          <th>Gord.</th>
+                          <th class="text-center">Ações</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <template x-for="a in visiveis" :key="a.id">
+                          <tr>
+                            <td x-text="a.nome"></td>
+                            <td x-text="a.calorias"></td>
+                            <td x-text="a.proteina + 'g'"></td>
+                            <td x-text="a.carboidrato + 'g'"></td>
+                            <td x-text="a.gordura + 'g'"></td>
+                            <td class="text-center">
+                              <div class="d-flex gap-1 justify-content-center">
+                                <button class="btn btn-xs btn-outline-secondary" @click="editar(a)">
+                                  <i data-lucide="edit-2" style="width:13px;"></i>
+                                </button>
+                                <button class="btn btn-xs btn-outline-danger" @click="removerConfirm(a)">
+                                  <i data-lucide="trash-2" style="width:13px;"></i>
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        </template>
+                        <template x-if="visiveis.length === 0">
+                          <tr><td colspan="6" class="text-center text-muted">Nenhum alimento encontrado.</td></tr>
+                        </template>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Modal excluir alimento -->
+              <div class="modal fade" id="modalExcluirAlimento" tabindex="-1">
+                <div class="modal-dialog modal-dialog-centered modal-sm">
+                  <div class="modal-content">
+                    <div class="modal-body text-center py-4">
+                      <i data-lucide="alert-triangle" class="text-danger mb-2" style="width:32px;height:32px;"></i>
+                      <p>Excluir <strong x-text="excluindo?.nome"></strong>?</p>
+                    </div>
+                    <div class="modal-footer justify-content-center">
+                      <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                      <button class="btn btn-danger btn-sm" @click="remover()">Excluir</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Toast -->
+              <div class="position-fixed bottom-0 end-0 p-3" style="z-index:1100">
+                <div id="toastAlimento" class="toast align-items-center text-white border-0" :class="toastClasse" role="alert">
+                  <div class="d-flex">
+                    <div class="toast-body" x-text="toastMsg"></div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                  </div>
+                </div>
+              </div>
+
+            </div><!-- /tab alimentos -->
+
+            <!-- ══════════════════════════════════════════════════════════════════
+                 Tab: Exercícios (Catálogo)
+            ═══════════════════════════════════════════════════════════════════ -->
+            <div class="tab-pane fade" id="exerciciosCat" x-data="exercicioCatCrud()">
+
+              <div class="row">
+                <div class="col-md-4">
+                  <h6 class="fw-bold mb-3 small text-muted text-uppercase">
+                    <span x-text="editando ? 'Editar Exercício' : 'Novo Exercício'"></span>
+                  </h6>
+                  <form @submit.prevent="salvar" novalidate>
+                    <div class="mb-2">
+                      <label class="form-label small fw-bold text-muted">Nome <span class="text-danger">*</span></label>
+                      <input type="text" x-model="form.nome" class="form-control shadow-sm" placeholder="Ex: Corrida" required maxlength="100">
+                    </div>
+                    <div class="mb-2">
+                      <label class="form-label small fw-bold text-muted">Tipo</label>
+                      <select x-model="form.tipo" class="form-select">
+                        <option value="CARDIO">Cardio</option>
+                        <option value="MUSCULACAO">Musculação</option>
+                        <option value="FLEXIBILIDADE">Flexibilidade</option>
+                        <option value="OUTRO">Outro</option>
+                      </select>
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label small fw-bold text-muted">Calorias/minuto</label>
+                      <input type="text" inputmode="decimal" x-model="form.caloriasMinuto" class="form-control shadow-sm" placeholder="Ex: 8,5">
+                    </div>
+                    <div class="d-flex gap-2">
+                      <button type="submit" class="btn btn-primary btn-sm flex-fill">Salvar</button>
+                      <button type="button" class="btn btn-outline-secondary btn-sm" x-show="editando" @click="cancelar()">Cancelar</button>
+                    </div>
+                  </form>
+                </div>
+
+                <div class="col-md-8 border-start px-4">
+                  <input type="search" x-model="busca" class="form-control form-control-sm mb-2" placeholder="Filtrar exercícios...">
+                  <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle">
+                      <thead class="table-light">
+                        <tr>
+                          <th>Nome</th>
+                          <th>Tipo</th>
+                          <th>kcal/min</th>
+                          <th class="text-center">Ações</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <template x-for="e in visiveis" :key="e.id">
+                          <tr>
+                            <td x-text="e.nome"></td>
+                            <td x-text="e.tipo"></td>
+                            <td x-text="e.caloriasMinuto != null ? e.caloriasMinuto : '—'"></td>
+                            <td class="text-center">
+                              <div class="d-flex gap-1 justify-content-center">
+                                <button class="btn btn-xs btn-outline-secondary" @click="editar(e)">
+                                  <i data-lucide="edit-2" style="width:13px;"></i>
+                                </button>
+                                <button class="btn btn-xs btn-outline-danger" @click="removerConfirm(e)">
+                                  <i data-lucide="trash-2" style="width:13px;"></i>
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        </template>
+                        <template x-if="visiveis.length === 0">
+                          <tr><td colspan="4" class="text-center text-muted">Nenhum exercício encontrado.</td></tr>
+                        </template>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Modal excluir exercício -->
+              <div class="modal fade" id="modalExcluirExercicio" tabindex="-1">
+                <div class="modal-dialog modal-dialog-centered modal-sm">
+                  <div class="modal-content">
+                    <div class="modal-body text-center py-4">
+                      <i data-lucide="alert-triangle" class="text-danger mb-2" style="width:32px;height:32px;"></i>
+                      <p>Excluir <strong x-text="excluindo?.nome"></strong>?</p>
+                    </div>
+                    <div class="modal-footer justify-content-center">
+                      <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                      <button class="btn btn-danger btn-sm" @click="remover()">Excluir</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Toast -->
+              <div class="position-fixed bottom-0 end-0 p-3" style="z-index:1100">
+                <div id="toastExercicio" class="toast align-items-center text-white border-0" :class="toastClasse" role="alert">
+                  <div class="d-flex">
+                    <div class="toast-body" x-text="toastMsg"></div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                  </div>
+                </div>
+              </div>
+
+            </div><!-- /tab exercícios -->
+
+          </div><!-- /tab-content -->
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<%- include('../partials/scripts') %>
+<script>
+const _csrf = document.querySelector('meta[name="csrf-token"]').content
+
+// ── Alimentos ─────────────────────────────────────────────────────────────────
+function alimentoCrud() {
+  const OPCIONAIS = [
+    { key: 'acucar',       label: 'Açúcar (g)'        },
+    { key: 'gorduraSat',   label: 'Gord. Sat. (g)'    },
+    { key: 'gorduraTrans', label: 'Gord. Trans. (g)'  },
+    { key: 'fibra',        label: 'Fibra (g)'          },
+    { key: 'sodio',        label: 'Sódio (mg)'         },
+    { key: 'calcio',       label: 'Cálcio (mg)'        },
+    { key: 'ferro',        label: 'Ferro (mg)'         },
+    { key: 'potassio',     label: 'Potássio (mg)'      },
+    { key: 'magnesio',     label: 'Magnésio (mg)'      },
+    { key: 'zinco',        label: 'Zinco (mg)'         },
+    { key: 'vitaminaA',    label: 'Vit. A (mcg)'       },
+    { key: 'vitaminaC',    label: 'Vit. C (mg)'        },
+    { key: 'vitaminaD',    label: 'Vit. D (mcg)'       },
+    { key: 'vitaminaE',    label: 'Vit. E (mg)'        },
+    { key: 'vitaminaB6',   label: 'Vit. B6 (mg)'      },
+    { key: 'vitaminaB12',  label: 'Vit. B12 (mcg)'    },
+    { key: 'folato',       label: 'Folato (mcg)'       }
+  ]
+
+  const empty = () => {
+    const f = { nome: '', calorias: '', proteina: '', carboidrato: '', gordura: '' }
+    OPCIONAIS.forEach(o => { f[o.key] = '' })
+    return f
+  }
+
+  return {
+    itens:     <%- JSON.stringify(alimentos) %>,
+    form:      empty(),
+    editando:  false,
+    editId:    null,
+    excluindo: null,
+    busca:     '',
+    opcionais: OPCIONAIS,
+    toastMsg: '', toastClasse: 'bg-success',
+
+    init() { this.$nextTick(() => lucide.createIcons()) },
+
+    get visiveis() {
+      const b = this.busca.toLowerCase()
+      return this.itens.filter(a => a.nome.toLowerCase().includes(b))
+    },
+
+    editar(a) {
+      this.editando = true
+      this.editId   = a.id
+      const f = { nome: a.nome, calorias: a.calorias, proteina: a.proteina, carboidrato: a.carboidrato, gordura: a.gordura }
+      OPCIONAIS.forEach(o => { f[o.key] = a[o.key] ?? '' })
+      this.form = f
+    },
+
+    cancelar() {
+      this.editando = false
+      this.editId   = null
+      this.form     = empty()
+    },
+
+    async salvar() {
+      const isEdit = this.editando
+      const url    = isEdit ? '/saude/api/alimentos/' + this.editId : '/saude/api/alimentos'
+      try {
+        const res = await fetch(url, {
+          method: isEdit ? 'PUT' : 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': _csrf },
+          body: JSON.stringify({ _csrf, ...this.form })
+        })
+        const data = await res.json()
+        if (!res.ok) { this.toast(data.erro || 'Erro.', 'danger'); return }
+        if (isEdit) {
+          const idx = this.itens.findIndex(a => a.id === this.editId)
+          if (idx !== -1) this.itens[idx] = data
+        } else {
+          this.itens.push(data)
+          this.itens.sort((a, b) => a.nome.localeCompare(b.nome))
+        }
+        this.cancelar()
+        this.toast(isEdit ? 'Alimento atualizado.' : 'Alimento criado.')
+        this.$nextTick(() => lucide.createIcons())
+      } catch (e) { this.toast('Erro de conexão.', 'danger') }
+    },
+
+    removerConfirm(a) {
+      this.excluindo = a
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('modalExcluirAlimento')).show()
+    },
+
+    async remover() {
+      try {
+        const res = await fetch('/saude/api/alimentos/' + this.excluindo.id, {
+          method: 'DELETE', headers: { 'X-CSRF-Token': _csrf }
+        })
+        if (!res.ok) { const d = await res.json(); this.toast(d.erro || 'Erro.', 'danger') }
+        else {
+          this.itens = this.itens.filter(a => a.id !== this.excluindo.id)
+          this.toast('Alimento excluído.')
+        }
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalExcluirAlimento')).hide()
+      } catch (e) { this.toast('Erro de conexão.', 'danger') }
+    },
+
+    toast(msg, tipo = 'success') {
+      this.toastMsg    = msg
+      this.toastClasse = tipo === 'danger' ? 'bg-danger' : 'bg-success'
+      const el = document.getElementById('toastAlimento')
+      bootstrap.Toast.getOrCreateInstance(el, { delay: 3500 }).show()
+    }
+  }
+}
+
+// ── Exercícios (catálogo) ─────────────────────────────────────────────────────
+function exercicioCatCrud() {
+  return {
+    itens:     <%- JSON.stringify(exerciciosCat) %>,
+    form:      { nome: '', tipo: 'CARDIO', caloriasMinuto: '' },
+    editando:  false,
+    editId:    null,
+    excluindo: null,
+    busca:     '',
+    toastMsg: '', toastClasse: 'bg-success',
+
+    init() { this.$nextTick(() => lucide.createIcons()) },
+
+    get visiveis() {
+      const b = this.busca.toLowerCase()
+      return this.itens.filter(e => e.nome.toLowerCase().includes(b))
+    },
+
+    editar(e) {
+      this.editando = true
+      this.editId   = e.id
+      this.form     = { nome: e.nome, tipo: e.tipo, caloriasMinuto: e.caloriasMinuto ?? '' }
+    },
+
+    cancelar() {
+      this.editando = false
+      this.editId   = null
+      this.form     = { nome: '', tipo: 'CARDIO', caloriasMinuto: '' }
+    },
+
+    async salvar() {
+      const isEdit = this.editando
+      const url    = isEdit ? '/saude/api/exercicios-cat/' + this.editId : '/saude/api/exercicios-cat'
+      try {
+        const res = await fetch(url, {
+          method: isEdit ? 'PUT' : 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': _csrf },
+          body: JSON.stringify({ _csrf, ...this.form })
+        })
+        const data = await res.json()
+        if (!res.ok) { this.toast(data.erro || 'Erro.', 'danger'); return }
+        if (isEdit) {
+          const idx = this.itens.findIndex(e => e.id === this.editId)
+          if (idx !== -1) this.itens[idx] = data
+        } else {
+          this.itens.push(data)
+          this.itens.sort((a, b) => a.nome.localeCompare(b.nome))
+        }
+        this.cancelar()
+        this.toast(isEdit ? 'Exercício atualizado.' : 'Exercício criado.')
+        this.$nextTick(() => lucide.createIcons())
+      } catch (e) { this.toast('Erro de conexão.', 'danger') }
+    },
+
+    removerConfirm(e) {
+      this.excluindo = e
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('modalExcluirExercicio')).show()
+    },
+
+    async remover() {
+      try {
+        const res = await fetch('/saude/api/exercicios-cat/' + this.excluindo.id, {
+          method: 'DELETE', headers: { 'X-CSRF-Token': _csrf }
+        })
+        if (!res.ok) { const d = await res.json(); this.toast(d.erro || 'Erro.', 'danger') }
+        else {
+          this.itens = this.itens.filter(e => e.id !== this.excluindo.id)
+          this.toast('Exercício excluído.')
+        }
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalExcluirExercicio')).hide()
+      } catch (e) { this.toast('Erro de conexão.', 'danger') }
+    },
+
+    toast(msg, tipo = 'success') {
+      this.toastMsg    = msg
+      this.toastClasse = tipo === 'danger' ? 'bg-danger' : 'bg-success'
+      const el = document.getElementById('toastExercicio')
+      bootstrap.Toast.getOrCreateInstance(el, { delay: 3500 }).show()
+    }
+  }
+}
+</script>

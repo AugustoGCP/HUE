@@ -1,0 +1,394 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Banco {
+  id              Int                 @id @default(autoincrement())
+  nome            String              @unique
+  criadoEm        DateTime            @default(now())
+  deletadoEm      DateTime?
+  saldoReal       Decimal?            @db.Decimal(12, 2)
+  saldoRealEm     DateTime?
+  compras         Compra[]
+  contasFixas     ContaFixa[]
+  contasVariaveis ContaVariavel[]
+  movimentacoes   Movimentacao[]
+  receitas        Receita[]
+  receitasLanc    ReceitaLancamento[]
+  cartoes         CartaoCredito[]
+}
+
+model Categoria {
+  id                 Int                @id @default(autoincrement())
+  nome               String             @unique
+  criadoEm           DateTime           @default(now())
+  contasFixas        ContaFixa[]
+  contasVariaveis    ContaVariavel[]
+  lancamentosCartao  LancamentoCartao[]
+}
+
+model Receita {
+  id          Int                 @id @default(autoincrement())
+  descricao   String
+  valor       Decimal             @db.Decimal(12, 2)
+  recorrencia Recorrencia
+  diaReceb    Int
+  bancoId     Int
+  ativa       Boolean             @default(true)
+  criadoEm    DateTime            @default(now())
+  banco       Banco               @relation(fields: [bancoId], references: [id])
+  lancamentos ReceitaLancamento[]
+}
+
+model ReceitaLancamento {
+  id             Int           @id @default(autoincrement())
+  receitaId      Int
+  bancoId        Int
+  valor          Decimal       @db.Decimal(12, 2)
+  data           DateTime
+  criadoEm       DateTime      @default(now())
+  deletadoEm     DateTime?
+  movimentacaoId Int?          @unique
+  banco          Banco         @relation(fields: [bancoId], references: [id])
+  receita        Receita       @relation(fields: [receitaId], references: [id])
+  movimentacao   Movimentacao? @relation(fields: [movimentacaoId], references: [id])
+}
+
+model ContaFixa {
+  id                Int             @id @default(autoincrement())
+  descricao         String
+  valor             Decimal         @default(0) @db.Decimal(12, 2)
+  vencimento        Int
+  recorrencia       Recorrencia
+  status            StatusConta     @default(PENDENTE)
+  categoriaId       Int?
+  bancoId           Int?
+  formaPagamentoId  Int?
+  mesReferencia     String?
+  cartaoId          Int?
+  criadoEm          DateTime        @default(now())
+  banco             Banco?          @relation(fields: [bancoId], references: [id])
+  categoria         Categoria?      @relation(fields: [categoriaId], references: [id])
+  formaPagamento    FormaPagamento? @relation(fields: [formaPagamentoId], references: [id])
+  cartao            CartaoCredito?  @relation(fields: [cartaoId], references: [id])
+  movimentacoes     Movimentacao[]
+}
+
+model ContaVariavel {
+  id                Int                 @id @default(autoincrement())
+  descricao         String
+  valor             Decimal             @db.Decimal(12, 2)
+  data              DateTime
+  origem            OrigemContaVariavel @default(MANUAL)
+  status            StatusConta         @default(PENDENTE)
+  categoriaId       Int?
+  bancoId           Int
+  formaPagamentoId  Int?
+  criadoEm          DateTime            @default(now())
+  compra            Compra?
+  refeicao          Refeicao?
+  banco             Banco               @relation(fields: [bancoId], references: [id])
+  categoria         Categoria?          @relation(fields: [categoriaId], references: [id])
+  formaPagamento    FormaPagamento?     @relation(fields: [formaPagamentoId], references: [id])
+  movimentacoes     Movimentacao[]
+}
+
+model Movimentacao {
+  id                Int                @id @default(autoincrement())
+  bancoId           Int
+  tipo              TipoMovimentacao
+  valor             Decimal            @db.Decimal(12, 2)
+  descricao         String
+  data              DateTime
+  contaFixaId       Int?
+  contaVariavelId   Int?
+  criadoEm          DateTime           @default(now())
+  deletadoEm        DateTime?
+  banco             Banco              @relation(fields: [bancoId], references: [id])
+  contaFixa         ContaFixa?         @relation(fields: [contaFixaId], references: [id])
+  contaVariavel     ContaVariavel?     @relation(fields: [contaVariavelId], references: [id])
+  receitaLancamento ReceitaLancamento?
+}
+
+model Mercado {
+  id       Int      @id @default(autoincrement())
+  nome     String   @unique
+  criadoEm DateTime @default(now())
+  compras  Compra[]
+}
+
+model Produto {
+  id            Int          @id @default(autoincrement())
+  nome          String       @unique
+  unidade       String?
+  criadoEm      DateTime     @default(now())
+  compraItens   CompraItem[]
+  despencaItens Despenca[]
+}
+
+model FormaPagamento {
+  id              Int             @id @default(autoincrement())
+  nome            String          @unique
+  criadoEm        DateTime        @default(now())
+  compras         Compra[]
+  contasFixas     ContaFixa[]
+  contasVariaveis ContaVariavel[]
+}
+
+model Compra {
+  id               Int             @id @default(autoincrement())
+  mercadoId        Int
+  bancoId          Int
+  formaPagamentoId Int?
+  data             DateTime
+  total            Decimal         @db.Decimal(12, 2)
+  contaVariavelId  Int             @unique
+  criadoEm         DateTime        @default(now())
+  banco            Banco           @relation(fields: [bancoId], references: [id])
+  contaVariavel    ContaVariavel   @relation(fields: [contaVariavelId], references: [id])
+  mercado          Mercado         @relation(fields: [mercadoId], references: [id])
+  formaPagamento   FormaPagamento? @relation(fields: [formaPagamentoId], references: [id])
+  itens            CompraItem[]
+}
+
+model CompraItem {
+  id        Int     @id @default(autoincrement())
+  compraId  Int
+  produtoId Int
+  qtd       Decimal @db.Decimal(10, 3)
+  preco     Decimal @db.Decimal(12, 2)
+  subtotal  Decimal @db.Decimal(12, 2)
+  compra    Compra  @relation(fields: [compraId], references: [id], onDelete: Cascade)
+  produto   Produto @relation(fields: [produtoId], references: [id])
+}
+
+model CartaoCredito {
+  id            Int                @id @default(autoincrement())
+  nome          String             @unique
+  limite        Decimal            @db.Decimal(12, 2)
+  diaVencimento Int
+  bancoId       Int?
+  criadoEm      DateTime           @default(now())
+  deletadoEm    DateTime?
+  banco         Banco?             @relation(fields: [bancoId], references: [id])
+  lancamentos   LancamentoCartao[]
+  contasFixas   ContaFixa[]
+}
+
+model LancamentoCartao {
+  id            Int                  @id @default(autoincrement())
+  cartaoId      Int
+  descricao     String
+  valor         Decimal              @db.Decimal(12, 2)
+  tipo          TipoLancamentoCartao
+  totalParcelas Int?
+  mesInicio     String
+  categoriaId   Int?
+  criadoEm      DateTime             @default(now())
+  deletadoEm    DateTime?
+  cartao        CartaoCredito        @relation(fields: [cartaoId], references: [id])
+  categoria     Categoria?           @relation(fields: [categoriaId], references: [id])
+}
+
+model Usuario {
+  id              Int       @id @default(autoincrement())
+  nome            String
+  email           String    @unique
+  senhaHash       String
+  tentativasLogin Int       @default(0)
+  bloqueadoAte    DateTime?
+  ultimoAcesso    DateTime?
+  criadoEm        DateTime  @default(now())
+}
+
+model Despenca {
+  id           Int      @id @default(autoincrement())
+  produtoId    Int
+  qtdAtual     Decimal  @db.Decimal(10, 3)
+  qtdMinima    Decimal? @db.Decimal(10, 3)
+  unidade      String?
+  atualizadoEm DateTime @default(now()) @updatedAt
+  criadoEm     DateTime @default(now())
+  produto      Produto  @relation(fields: [produtoId], references: [id])
+}
+
+model ConfigSistema {
+  id           Int      @id @default(autoincrement())
+  chave        String   @unique
+  valor        String
+  criadoEm    DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+}
+
+model sessions {
+  sid    String   @id(map: "session_pkey") @db.VarChar
+  sess   Json     @db.Json
+  expire DateTime @db.Timestamp(6)
+
+  @@index([expire], map: "IDX_session_expire")
+}
+
+enum Recorrencia {
+  MENSAL
+  SEMANAL
+  UNICA
+}
+
+enum StatusConta {
+  PENDENTE
+  PAGO
+  VENCIDO
+}
+
+enum OrigemContaVariavel {
+  MANUAL
+  COMPRA
+  REFEICAO
+}
+
+enum TipoMovimentacao {
+  CREDITO
+  DEBITO
+}
+
+enum TipoLancamentoCartao {
+  RECORRENTE
+  PARCELADO
+  UNICO
+}
+
+// ─── Saúde ────────────────────────────────────────────────────────────────────
+
+model Alimento {
+  id            Int            @id @default(autoincrement())
+  nome          String         @unique
+  // Macros obrigatórios (por 100g)
+  calorias      Decimal        @db.Decimal(8, 2)
+  proteina      Decimal        @db.Decimal(7, 2)
+  carboidrato   Decimal        @db.Decimal(7, 2)
+  gordura       Decimal        @db.Decimal(7, 2)
+  // Macros opcionais
+  acucar        Decimal?       @db.Decimal(7, 2)
+  gorduraSat    Decimal?       @db.Decimal(7, 2)
+  gorduraTrans  Decimal?       @db.Decimal(7, 2)
+  fibra         Decimal?       @db.Decimal(7, 2)
+  // Minerais (mg)
+  sodio         Decimal?       @db.Decimal(8, 2)
+  calcio        Decimal?       @db.Decimal(8, 2)
+  ferro         Decimal?       @db.Decimal(8, 2)
+  potassio      Decimal?       @db.Decimal(8, 2)
+  magnesio      Decimal?       @db.Decimal(8, 2)
+  zinco         Decimal?       @db.Decimal(8, 2)
+  // Vitaminas
+  vitaminaA     Decimal?       @db.Decimal(8, 2)   // µg
+  vitaminaC     Decimal?       @db.Decimal(8, 2)   // mg
+  vitaminaD     Decimal?       @db.Decimal(8, 2)   // µg
+  vitaminaE     Decimal?       @db.Decimal(8, 2)   // mg
+  vitaminaB6    Decimal?       @db.Decimal(8, 2)   // mg
+  vitaminaB12   Decimal?       @db.Decimal(8, 2)   // µg
+  folato        Decimal?       @db.Decimal(8, 2)   // µg
+  criadoEm      DateTime       @default(now())
+  refeicaoItens RefeicaoItem[]
+}
+
+model CatalogoExercicio {
+  id             Int            @id @default(autoincrement())
+  nome           String         @unique
+  tipo           TipoExercicio
+  caloriasMinuto Decimal?       @db.Decimal(6, 2)
+  criadoEm       DateTime       @default(now())
+  logs           ExercicioLog[]
+}
+
+model MedidaCorporal {
+  id             Int      @id @default(autoincrement())
+  data           DateTime
+  peso           Decimal  @db.Decimal(5, 2)
+  altura         Decimal? @db.Decimal(5, 1)  // cm
+  gordura        Decimal? @db.Decimal(5, 2)  // %
+  cintura        Decimal? @db.Decimal(5, 1)  // cm
+  pescoco        Decimal? @db.Decimal(5, 1)  // cm
+  peito          Decimal? @db.Decimal(5, 1)  // cm
+  coxa           Decimal? @db.Decimal(5, 1)  // cm
+  bracoRelaxado  Decimal? @db.Decimal(5, 1)  // cm
+  bracoContraido Decimal? @db.Decimal(5, 1)  // cm
+  observacao     String?
+  criadoEm       DateTime @default(now())
+}
+
+model MetaSaude {
+  id             Int       @id @default(autoincrement())
+  descricao      String?
+  pesoAlvo       Decimal?  @db.Decimal(5, 2)
+  gorduraAlvo    Decimal?  @db.Decimal(5, 2)
+  massaMagraAlvo Decimal?  @db.Decimal(5, 2)
+  caloriasAlvo   Int?
+  dataInicio     DateTime
+  dataAlvo       DateTime?
+  ativa          Boolean   @default(true)
+  criadoEm       DateTime  @default(now())
+}
+
+model Refeicao {
+  id              Int            @id @default(autoincrement())
+  data            DateTime
+  tipo            TipoRefeicao
+  local           LocalRefeicao  @default(CASA)
+  observacao      String?
+  contaVariavelId Int?           @unique
+  criadoEm        DateTime       @default(now())
+  contaVariavel   ContaVariavel? @relation(fields: [contaVariavelId], references: [id])
+  itens           RefeicaoItem[]
+}
+
+model RefeicaoItem {
+  id          Int      @id @default(autoincrement())
+  refeicaoId  Int
+  alimentoId  Int
+  quantidade  Decimal  @db.Decimal(8, 2)
+  calorias    Decimal  @db.Decimal(7, 2)
+  proteina    Decimal  @db.Decimal(7, 2)
+  carboidrato Decimal  @db.Decimal(7, 2)
+  gordura     Decimal  @db.Decimal(7, 2)
+  refeicao    Refeicao @relation(fields: [refeicaoId], references: [id], onDelete: Cascade)
+  alimento    Alimento @relation(fields: [alimentoId], references: [id])
+}
+
+model ExercicioLog {
+  id          Int                @id @default(autoincrement())
+  data        DateTime
+  exercicioId Int?
+  descricao   String
+  tipo        TipoExercicio
+  duracao     Int
+  calorias    Int
+  observacao  String?
+  criadoEm    DateTime           @default(now())
+  exercicio   CatalogoExercicio? @relation(fields: [exercicioId], references: [id])
+}
+
+enum TipoRefeicao {
+  CAFE_DA_MANHA
+  LANCHE_MANHA
+  ALMOCO
+  LANCHE_TARDE
+  JANTAR
+  CEIA
+}
+
+enum LocalRefeicao {
+  CASA
+  FORA
+}
+
+enum TipoExercicio {
+  CARDIO
+  MUSCULACAO
+  FLEXIBILIDADE
+  OUTRO
+}
+

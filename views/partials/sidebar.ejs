@@ -1,0 +1,179 @@
+<%
+  const isFinanceiro = ['contas-fixas', 'contas-variaveis', 'contas-bancarias', 'cartoes'].includes(active);
+  const isMercado    = ['mercado-dashboard', 'despenca', 'compras'].includes(active);
+  const isCadastro   = ['cadastro-financeiro', 'cadastro-mercado', 'cadastro-saude'].includes(active);
+  const isSaude      = ['saude-dashboard', 'saude-diario', 'saude-evolucao'].includes(active);
+  const isSistema    = active === 'sistema';
+%>
+<nav id="sidebarMenu" class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse">
+  <div class="position-sticky pt-3 sidebar-sticky">
+    <ul class="nav flex-column">
+
+      <li class="nav-item">
+        <a class="nav-link <%= active === 'dashboard' ? 'active' : '' %>" href="/dashboard">
+          <span data-feather="home" class="align-text-bottom"></span>
+          Dashboard
+        </a>
+      </li>
+
+      <!-- Financeiro -->
+      <li class="nav-item">
+        <button class="nav-link d-flex justify-content-between align-items-center w-100 border-0 bg-transparent <%= isFinanceiro ? '' : 'collapsed' %>"
+          data-bs-toggle="collapse" data-bs-target="#collapseFinanceiro"
+          aria-expanded="<%= isFinanceiro %>" aria-controls="collapseFinanceiro">
+          <span>
+            <i data-lucide="wallet" class="align-text-bottom"></i>
+            Financeiro
+          </span>
+        </button>
+        <div class="collapse <%= isFinanceiro ? 'show' : '' %>" id="collapseFinanceiro">
+          <div class="card card-body mx-2">
+            <ul class="nav flex-column ms-3">
+              <li class="nav-item">
+                <a class="nav-link <%= active === 'contas-fixas' ? 'active' : '' %>" href="/financeiro/contas-fixas">
+                  <i data-lucide="receipt" class="align-text-bottom"></i>
+                  Contas Fixas
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link <%= active === 'contas-variaveis' ? 'active' : '' %>" href="/financeiro/contas-variaveis">
+                  <i data-lucide="shopping-bag" class="align-text-bottom"></i>
+                  Contas Variáveis
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link <%= active === 'contas-bancarias' ? 'active' : '' %>" href="/financeiro/contas-bancarias">
+                  <i data-lucide="landmark" class="align-text-bottom"></i>
+                  Contas Bancárias
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link <%= active === 'cartoes' ? 'active' : '' %>" href="/financeiro/cartoes">
+                  <i data-lucide="credit-card" class="align-text-bottom"></i>
+                  Cartões
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </li>
+
+      <!-- Mercado -->
+      <li class="nav-item">
+        <button class="nav-link d-flex justify-content-between align-items-center w-100 border-0 bg-transparent <%= isMercado ? '' : 'collapsed' %>"
+          data-bs-toggle="collapse" data-bs-target="#collapseMercado"
+          aria-expanded="<%= isMercado %>" aria-controls="collapseMercado">
+          <span>
+            <i data-lucide="shopping-cart" class="align-text-bottom"></i>
+            Mercado
+          </span>
+        </button>
+        <div class="collapse <%= isMercado ? 'show' : '' %>" id="collapseMercado">
+          <div class="card card-body mx-2">
+            <ul class="nav flex-column ms-3">
+              <li class="nav-item">
+                <a class="nav-link <%= active === 'mercado-dashboard' ? 'active' : '' %>" href="/mercado/dashboard">
+                  <i data-lucide="bar-chart-2" class="align-text-bottom"></i>
+                  Dashboard
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link <%= active === 'despenca' ? 'active' : '' %>" href="/mercado/despenca">
+                  <i data-lucide="refrigerator" class="align-text-bottom"></i>
+                  Despença
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link <%= active === 'compras' ? 'active' : '' %>" href="/mercado/compras">
+                  <i data-lucide="shopping-basket" class="align-text-bottom"></i>
+                  Compras
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </li>
+
+      <!-- Saúde -->
+      <li class="nav-item">
+        <button class="nav-link d-flex justify-content-between align-items-center w-100 border-0 bg-transparent <%= isSaude ? '' : 'collapsed' %>"
+          data-bs-toggle="collapse" data-bs-target="#collapseSaude"
+          aria-expanded="<%= isSaude %>" aria-controls="collapseSaude">
+          <span>
+            <i data-lucide="heart-pulse" class="align-text-bottom"></i>
+            Saúde
+          </span>
+        </button>
+        <div class="collapse <%= isSaude ? 'show' : '' %>" id="collapseSaude">
+          <div class="card card-body mx-2">
+            <ul class="nav flex-column ms-3">
+              <li class="nav-item">
+                <a class="nav-link <%= active === 'saude-dashboard' ? 'active' : '' %>" href="/saude/dashboard">
+                  <i data-lucide="activity" class="align-text-bottom"></i>
+                  Dashboard
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link <%= active === 'saude-diario' ? 'active' : '' %>" href="/saude/diario">
+                  <i data-lucide="clipboard-list" class="align-text-bottom"></i>
+                  Diário
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link <%= active === 'saude-evolucao' ? 'active' : '' %>" href="/saude/evolucao">
+                  <i data-lucide="trending-up" class="align-text-bottom"></i>
+                  Evolução
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </li>
+
+      <!-- Cadastro -->
+      <li class="nav-item">
+        <button class="nav-link d-flex justify-content-between align-items-center w-100 border-0 bg-transparent <%= isCadastro ? '' : 'collapsed' %>"
+          data-bs-toggle="collapse" data-bs-target="#collapseCadastro"
+          aria-expanded="<%= isCadastro %>" aria-controls="collapseCadastro">
+          <span>
+            <i data-lucide="plus-circle" class="align-text-bottom"></i>
+            Cadastro
+          </span>
+        </button>
+        <div class="collapse <%= isCadastro ? 'show' : '' %>" id="collapseCadastro">
+          <div class="card card-body mx-2">
+            <ul class="nav flex-column ms-2">
+              <li class="nav-item">
+                <a class="nav-link <%= active === 'cadastro-financeiro' ? 'active' : '' %>" href="/cadastro/financeiro">
+                  <i data-lucide="coins" class="align-text-bottom"></i>
+                  Financeiro
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link <%= active === 'cadastro-mercado' ? 'active' : '' %>" href="/cadastro/mercado">
+                  <i data-lucide="store" class="align-text-bottom"></i>
+                  Mercado
+                </a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link <%= active === 'cadastro-saude' ? 'active' : '' %>" href="/cadastro/saude">
+                  <i data-lucide="salad" class="align-text-bottom"></i>
+                  Saúde
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </li>
+
+      <!-- Sistema -->
+      <li class="nav-item">
+        <a class="nav-link <%= active === 'sistema' ? 'active' : '' %>" href="/sistema">
+          <i data-lucide="settings" class="align-text-bottom"></i>
+          Sistema
+        </a>
+      </li>
+
+    </ul>
+  </div>
+</nav>

@@ -1,0 +1,475 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<div class="container-fluid">
+  <div class="row">
+    <%- include('../partials/sidebar') %>
+
+    <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4" x-data="despencaCrud()">
+
+      <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Despença</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+          <div class="btn-group me-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary" @click="abrirAdicionar">
+              <i data-lucide="plus" class="align-text-bottom" style="width:14px;"></i> Adicionar Item
+            </button>
+          </div>
+          <input type="search" x-model="busca" class="form-control form-control-sm" placeholder="Filtrar..." style="width:180px;">
+        </div>
+      </div>
+
+      <!-- ── KPI pills ───────────────────────────────────────────────────────── -->
+      <div class="d-flex gap-2 mb-3 flex-wrap">
+        <span class="badge rounded-pill bg-secondary fs-6 px-3">
+          <span x-text="itens.length"></span> itens
+        </span>
+        <span class="badge rounded-pill bg-danger fs-6 px-3" x-show="countStatus('ESGOTADO') > 0">
+          <span x-text="countStatus('ESGOTADO')"></span> esgotado(s)
+        </span>
+        <span class="badge rounded-pill bg-warning text-dark fs-6 px-3" x-show="countStatus('BAIXO') > 0">
+          <span x-text="countStatus('BAIXO')"></span> baixo(s)
+        </span>
+      </div>
+
+      <!-- ── Tabela ──────────────────────────────────────────────────────────── -->
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th class="ps-3">Produto</th>
+                  <th>Qtd. Atual</th>
+                  <th>Qtd. Mínima</th>
+                  <th>Status</th>
+                  <th class="text-center pe-3">Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="item in itensVisiveis" :key="item.id">
+                  <tr>
+                    <td class="ps-3 fw-semibold" x-text="item.produto.nome"></td>
+                    <td>
+                      <span x-text="fmtQtd(item.qtdAtual, item.unidade)"
+                            :class="item.qtdAtual <= 0 ? 'text-danger fw-bold' : ''"></span>
+                    </td>
+                    <td class="text-muted small">
+                      <span x-text="item.qtdMinima !== null ? fmtQtd(item.qtdMinima, item.unidade) : '—'"></span>
+                    </td>
+                    <td>
+                      <span class="badge" :class="badgeClass(item.status)" x-text="badgeLabel(item.status)"></span>
+                    </td>
+                    <td class="text-center pe-3">
+                      <div class="btn-toolbar justify-content-center gap-1">
+                        <button type="button" class="btn btn-sm btn-outline-secondary btn-subtrair-item"
+                                title="Subtrair quantidade"
+                                :data-id="item.id"
+                                @click="abrirSubtrair(item)">
+                          <i data-lucide="minus-circle" style="width:14px;"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary btn-editar-item"
+                                title="Editar"
+                                :data-id="item.id"
+                                @click="abrirEditar(item)">
+                          <i data-lucide="edit-2" style="width:14px;"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-danger btn-excluir-item"
+                                title="Excluir"
+                                :data-id="item.id"
+                                @click="abrirExcluir(item)">
+                          <i data-lucide="trash-2" style="width:14px;"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </template>
+                <tr x-show="itensVisiveis.length === 0">
+                  <td colspan="5" class="text-center text-muted py-4 small">
+                    <span x-show="busca.trim() === ''">Nenhum item na despença. Clique em <strong>Adicionar Item</strong> para começar.</span>
+                    <span x-show="busca.trim() !== ''">Nenhum item encontrado para "<span x-text="busca"></span>".</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Modal: Adicionar Item ───────────────────────────────────────────── -->
+      <div class="modal fade" id="modalAdicionar" x-ref="modalAdicionar" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content border-0 shadow">
+            <div class="modal-header border-bottom-0">
+              <h5 class="modal-title">Adicionar à Despença</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+              <form id="formAdicionar" @submit.prevent="confirmarAdicionar" novalidate>
+
+                <!-- Produto -->
+                <div class="mb-3">
+                  <label class="form-label small fw-bold text-muted">Produto</label>
+                  <select id="adicionarProdutoId" x-model="adicionando.produtoId"
+                          class="form-select shadow-sm" required>
+                    <option value="">Selecione um produto...</option>
+                    <template x-for="p in produtos" :key="p.id">
+                      <option :value="String(p.id)" x-text="p.nome"></option>
+                    </template>
+                  </select>
+                </div>
+
+                <!-- Aviso: produto já na despença -->
+                <template x-if="produtoJaNaDespenca">
+                  <div class="alert alert-info py-2 small mb-3">
+                    <i data-lucide="info" style="width:14px" class="me-1"></i>
+                    Já na despença: <strong x-text="fmtQtd(produtoJaNaDespenca.qtdAtual, produtoJaNaDespenca.unidade)"></strong>.
+                    A quantidade informada será <strong>somada</strong>.
+                  </div>
+                </template>
+
+                <!-- Quantidade -->
+                <div class="mb-3">
+                  <label class="form-label small fw-bold text-muted">Quantidade a adicionar</label>
+                  <div class="input-group shadow-sm">
+                    <input type="text" id="adicionarQtd" x-model="adicionando.qtd"
+                           class="form-control" inputmode="decimal" placeholder="Ex: 1" required>
+                    <span class="input-group-text text-muted small" x-text="adicionando.unidade || 'un'"></span>
+                  </div>
+                  <!-- Resultado calculado quando produto já existe -->
+                  <template x-if="produtoJaNaDespenca && adicionando.qtd">
+                    <div class="form-text text-info">
+                      Resultado: <strong x-text="calcularResultado()"></strong>
+                    </div>
+                  </template>
+                </div>
+
+                <!-- Unidade -->
+                <div class="mb-3">
+                  <label class="form-label small fw-bold text-muted">Unidade <span class="fw-normal text-muted">(opcional)</span></label>
+                  <input type="text" id="adicionarUnidade" x-model="adicionando.unidade"
+                         class="form-control shadow-sm" placeholder="Ex: kg, un, L" maxlength="20">
+                </div>
+
+                <div class="d-flex gap-2">
+                  <button type="button" class="btn btn-outline-secondary btn-sm w-50" data-bs-dismiss="modal">Cancelar</button>
+                  <button type="submit" class="btn btn-primary btn-sm w-50" id="btnConfirmarAdicionar">Adicionar</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Modal: Subtrair Quantidade ─────────────────────────────────────── -->
+      <div class="modal fade" id="modalSubtrair" x-ref="modalSubtrair" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+          <div class="modal-content border-0 shadow">
+            <div class="modal-header border-bottom-0">
+              <h5 class="modal-title">Subtrair Quantidade</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+              <p class="small text-muted mb-3">
+                <strong x-text="subtraindo.nome"></strong> —
+                atual: <strong x-text="fmtQtd(subtraindo.qtdAtual, subtraindo.unidade)"></strong>
+              </p>
+              <form id="formSubtrair" @submit.prevent="confirmarSubtrair" novalidate>
+                <div class="mb-3">
+                  <label class="form-label small fw-bold text-muted">Quantidade a subtrair</label>
+                  <div class="input-group shadow-sm">
+                    <input type="text" id="subtrairQtd" x-model="subtraindo.qtd"
+                           class="form-control" inputmode="decimal" required>
+                    <span class="input-group-text text-muted small" x-text="subtraindo.unidade || 'un'"></span>
+                  </div>
+                </div>
+                <div class="d-flex gap-2">
+                  <button type="button" class="btn btn-outline-secondary btn-sm w-50" data-bs-dismiss="modal">Cancelar</button>
+                  <button type="submit" class="btn btn-warning btn-sm w-50" id="btnConfirmarSubtrair">Subtrair</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Modal: Editar Item ─────────────────────────────────────────────── -->
+      <div class="modal fade" id="modalEditar" x-ref="modalEditar" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+          <div class="modal-content border-0 shadow">
+            <div class="modal-header border-bottom-0">
+              <h5 class="modal-title">Editar — <span x-text="editando.produtoNome"></span></h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+              <form id="formEditar" @submit.prevent="salvarEdicao" novalidate>
+                <input type="hidden" :value="editando.id">
+                <div class="mb-3">
+                  <label class="form-label small fw-bold text-muted">Qtd. Atual</label>
+                  <div class="input-group shadow-sm">
+                    <input type="text" id="editarQtdAtual" x-model="editando.qtdAtual"
+                           class="form-control" inputmode="decimal" required>
+                    <span class="input-group-text text-muted small" x-text="editando.unidade || 'un'"></span>
+                  </div>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label small fw-bold text-muted">Qtd. Mínima <span class="fw-normal text-muted">(alerta)</span></label>
+                  <div class="input-group shadow-sm">
+                    <input type="text" id="editarQtdMinima" x-model="editando.qtdMinima"
+                           class="form-control" inputmode="decimal" placeholder="Deixe vazio para não alertar">
+                    <span class="input-group-text text-muted small" x-text="editando.unidade || 'un'"></span>
+                  </div>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label small fw-bold text-muted">Unidade <span class="fw-normal text-muted">(opcional)</span></label>
+                  <input type="text" id="editarUnidade" x-model="editando.unidade"
+                         class="form-control shadow-sm" maxlength="20">
+                </div>
+                <div class="d-flex gap-2">
+                  <button type="button" class="btn btn-outline-secondary btn-sm w-50" data-bs-dismiss="modal">Cancelar</button>
+                  <button type="submit" class="btn btn-primary btn-sm w-50">Salvar</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Modal: Excluir ─────────────────────────────────────────────────── -->
+      <div class="modal fade" id="modalExcluir" x-ref="modalExcluir" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+          <div class="modal-content border-0 shadow">
+            <div class="modal-header border-bottom-0">
+              <h5 class="modal-title">Excluir Item</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+              <p class="mb-3">Deseja remover <strong id="excluirItemNome" x-text="excluindo.nome"></strong> da despença?</p>
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-outline-secondary btn-sm w-50" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-danger btn-sm w-50" id="btnConfirmarExclusao" @click="confirmarExclusao">Excluir</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index:1100">
+  <div id="toastHue" class="toast align-items-center border-0" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="d-flex">
+      <div class="toast-body fw-semibold" id="toastHueMsg"></div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Fechar"></button>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/scripts') %>
+
+<script>
+  function csrfHeader() {
+    return { 'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content }
+  }
+
+  function showToast(tipo, msg) {
+    const map = { success: 'text-bg-success', danger: 'text-bg-danger', warning: 'text-bg-warning', info: 'text-bg-info' }
+    const el  = document.getElementById('toastHue')
+    el.className = `toast align-items-center border-0 ${map[tipo] || 'text-bg-secondary'}`
+    document.getElementById('toastHueMsg').textContent = msg
+    bootstrap.Toast.getOrCreateInstance(el, { delay: 4000 }).show()
+  }
+
+  window.__hue = {
+    itens:    <%- JSON.stringify(itens) %>,
+    produtos: <%- JSON.stringify(produtos) %>
+  }
+
+  document.addEventListener('alpine:init', () => {
+    Alpine.data('despencaCrud', () => ({
+      itens:    window.__hue.itens,
+      produtos: window.__hue.produtos,
+      busca:    '',
+
+      adicionando: { produtoId: '', qtd: '1', unidade: '' },
+      subtraindo:  { id: null, nome: '', qtdAtual: 0, unidade: '', qtd: '1' },
+      editando:    { id: null, produtoNome: '', qtdAtual: '', qtdMinima: '', unidade: '' },
+      excluindo:   { id: null, nome: '' },
+
+      // ── Computed ────────────────────────────────────────────────────────────
+
+      get itensVisiveis() {
+        if (!this.busca.trim()) return this.itens
+        const q = this.busca.toLowerCase()
+        return this.itens.filter(i => i.produto.nome.toLowerCase().includes(q))
+      },
+
+      get produtoJaNaDespenca() {
+        if (!this.adicionando.produtoId) return null
+        return this.itens.find(i => i.produtoId === Number(this.adicionando.produtoId)) || null
+      },
+
+      countStatus(s) {
+        return this.itens.filter(i => i.status === s).length
+      },
+
+      badgeClass(s) {
+        if (s === 'ESGOTADO') return 'bg-danger'
+        if (s === 'BAIXO')    return 'bg-warning text-dark'
+        return 'bg-success'
+      },
+
+      badgeLabel(s) {
+        if (s === 'ESGOTADO') return 'Esgotado'
+        if (s === 'BAIXO')    return 'Baixo'
+        return 'Normal'
+      },
+
+      fmtQtd(val, unidade) {
+        const n = Number(val)
+        if (isNaN(n)) return '—'
+        const s = Number.isInteger(n) ? String(n) : parseFloat(n.toFixed(3)).toString()
+        return unidade ? `${s} ${unidade}` : s
+      },
+
+      calcularResultado() {
+        const atual  = this.produtoJaNaDespenca ? Number(this.produtoJaNaDespenca.qtdAtual) : 0
+        const add    = parseFloat(String(this.adicionando.qtd).replace(',', '.'))
+        if (isNaN(add)) return '?'
+        const total = atual + add
+        return this.fmtQtd(total, this.adicionando.unidade || (this.produtoJaNaDespenca?.unidade || ''))
+      },
+
+      // ── Init ────────────────────────────────────────────────────────────────
+
+      init() {
+        this.$nextTick(() => lucide.createIcons())
+        // Pré-preenche unidade ao selecionar produto no modal adicionar
+        this.$watch('adicionando.produtoId', (id) => {
+          if (!id) { this.adicionando.unidade = ''; return }
+          const prod = this.produtos.find(p => p.id === Number(id))
+          if (prod) this.adicionando.unidade = prod.unidade || ''
+        })
+      },
+
+      // ── Adicionar ───────────────────────────────────────────────────────────
+
+      abrirAdicionar() {
+        this.adicionando = { produtoId: '', qtd: '1', unidade: '' }
+        bootstrap.Modal.getOrCreateInstance(this.$refs.modalAdicionar).show()
+      },
+
+      async confirmarAdicionar() {
+        const { produtoId, qtd, unidade } = this.adicionando
+        if (!produtoId) return showToast('warning', 'Selecione um produto.')
+        const qtdN = parseFloat(String(qtd).replace(',', '.'))
+        if (isNaN(qtdN) || qtdN <= 0) return showToast('warning', 'Quantidade deve ser maior que zero.')
+        try {
+          const res  = await fetch('/mercado/api/despenca', {
+            method: 'POST', headers: { 'Content-Type': 'application/json', ...csrfHeader() },
+            body: JSON.stringify({ produtoId, qtd, unidade })
+          })
+          const data = await res.json()
+          if (!res.ok) return showToast('danger', data.erro)
+          // Upsert na lista local
+          const idx = this.itens.findIndex(i => i.id === data.id)
+          if (idx !== -1) this.itens.splice(idx, 1, data)
+          else {
+            this.itens.push(data)
+            this.itens.sort((a, b) => a.produto.nome.localeCompare(b.produto.nome, 'pt-BR'))
+          }
+          bootstrap.Modal.getOrCreateInstance(this.$refs.modalAdicionar).hide()
+          showToast('success', 'Despença atualizada com sucesso.')
+          await this.$nextTick(); lucide.createIcons()
+        } catch {
+          showToast('danger', 'Erro ao adicionar. Tente novamente.')
+        }
+      },
+
+      // ── Subtrair ────────────────────────────────────────────────────────────
+
+      abrirSubtrair(item) {
+        this.subtraindo = { id: item.id, nome: item.produto.nome, qtdAtual: item.qtdAtual, unidade: item.unidade || '', qtd: '1' }
+        bootstrap.Modal.getOrCreateInstance(this.$refs.modalSubtrair).show()
+      },
+
+      async confirmarSubtrair() {
+        const qtdN = parseFloat(String(this.subtraindo.qtd).replace(',', '.'))
+        if (isNaN(qtdN) || qtdN <= 0) return showToast('warning', 'Quantidade deve ser maior que zero.')
+        try {
+          const res  = await fetch(`/mercado/api/despenca/${this.subtraindo.id}/subtrair`, {
+            method: 'PATCH', headers: { 'Content-Type': 'application/json', ...csrfHeader() },
+            body: JSON.stringify({ qtd: this.subtraindo.qtd })
+          })
+          const data = await res.json()
+          if (!res.ok) return showToast('danger', data.erro)
+          const idx = this.itens.findIndex(i => i.id === data.id)
+          if (idx !== -1) this.itens.splice(idx, 1, data)
+          bootstrap.Modal.getOrCreateInstance(this.$refs.modalSubtrair).hide()
+          showToast('success', 'Quantidade subtraída.')
+        } catch {
+          showToast('danger', 'Erro ao subtrair. Tente novamente.')
+        }
+      },
+
+      // ── Editar ──────────────────────────────────────────────────────────────
+
+      abrirEditar(item) {
+        this.editando = {
+          id:          item.id,
+          produtoNome: item.produto.nome,
+          qtdAtual:    String(item.qtdAtual),
+          qtdMinima:   item.qtdMinima !== null ? String(item.qtdMinima) : '',
+          unidade:     item.unidade || ''
+        }
+        bootstrap.Modal.getOrCreateInstance(this.$refs.modalEditar).show()
+      },
+
+      async salvarEdicao() {
+        const { id, qtdAtual, qtdMinima, unidade } = this.editando
+        try {
+          const res  = await fetch(`/mercado/api/despenca/${id}`, {
+            method: 'PUT', headers: { 'Content-Type': 'application/json', ...csrfHeader() },
+            body: JSON.stringify({ qtdAtual, qtdMinima, unidade })
+          })
+          const data = await res.json()
+          if (!res.ok) return showToast('danger', data.erro)
+          const idx = this.itens.findIndex(i => i.id === data.id)
+          if (idx !== -1) this.itens.splice(idx, 1, data)
+          bootstrap.Modal.getOrCreateInstance(this.$refs.modalEditar).hide()
+          showToast('success', 'Item atualizado.')
+        } catch {
+          showToast('danger', 'Erro ao salvar. Tente novamente.')
+        }
+      },
+
+      // ── Excluir ─────────────────────────────────────────────────────────────
+
+      abrirExcluir(item) {
+        this.excluindo = { id: item.id, nome: item.produto.nome }
+        bootstrap.Modal.getOrCreateInstance(this.$refs.modalExcluir).show()
+      },
+
+      async confirmarExclusao() {
+        try {
+          const res = await fetch(`/mercado/api/despenca/${this.excluindo.id}`, {
+            method: 'DELETE', headers: csrfHeader()
+          })
+          if (!res.ok) {
+            const data = await res.json()
+            bootstrap.Modal.getOrCreateInstance(this.$refs.modalExcluir).hide()
+            return showToast('danger', data.erro)
+          }
+          this.itens = this.itens.filter(i => i.id !== this.excluindo.id)
+          bootstrap.Modal.getOrCreateInstance(this.$refs.modalExcluir).hide()
+          showToast('success', 'Item removido da despença.')
+        } catch {
+          showToast('danger', 'Erro ao excluir. Tente novamente.')
+        }
+      }
+    }))
+  })
+</script>

@@ -1,0 +1,635 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<%
+  const fmtBRL = v => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+%>
+
+<div class="container-fluid">
+  <div class="row">
+    <%- include('../partials/sidebar') %>
+
+    <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+      <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Contas Fixas</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+          <div class="btn-group me-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#modalNovaContaFixa">
+              Nova Conta Fixa
+            </button>
+          </div>
+          <input type="month" id="filtroMes" class="form-control form-control-sm" style="width:auto;" value="<%= mesAtual %>">
+        </div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="card border-0 shadow-sm">
+            <div class="card-body">
+              <div class="d-flex align-items-center">
+                <div class="flex-shrink-0 bg-primary bg-opacity-10 p-3 rounded">
+                  <i data-lucide="list" class="text-primary"></i>
+                </div>
+                <div class="flex-grow-1 ms-3">
+                  <h6 class="card-subtitle mb-1 text-muted small">Total do Mês</h6>
+                  <h4 class="card-title mb-0 text-primary"><%= fmtBRL(kpis.totalGeral) %></h4>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="card border-0 shadow-sm">
+            <div class="card-body">
+              <div class="d-flex align-items-center">
+                <div class="flex-shrink-0 bg-success bg-opacity-10 p-3 rounded">
+                  <i data-lucide="check-circle" class="text-success"></i>
+                </div>
+                <div class="flex-grow-1 ms-3">
+                  <h6 class="card-subtitle mb-1 text-muted small">Total Pago</h6>
+                  <h4 class="card-title mb-0 text-success"><%= fmtBRL(kpis.totalPago) %></h4>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="card border-0 shadow-sm">
+            <div class="card-body">
+              <div class="d-flex align-items-center">
+                <div class="flex-shrink-0 bg-warning bg-opacity-10 p-3 rounded">
+                  <i data-lucide="clock" class="text-warning"></i>
+                </div>
+                <div class="flex-grow-1 ms-3">
+                  <h6 class="card-subtitle mb-1 text-muted small">Total Pendente</h6>
+                  <h4 class="card-title mb-0 text-warning"><%= fmtBRL(kpis.totalPendente) %></h4>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="card border-0 shadow-sm">
+            <div class="card-body">
+              <div class="d-flex align-items-center">
+                <div class="flex-shrink-0 bg-danger bg-opacity-10 p-3 rounded">
+                  <i data-lucide="alert-triangle" class="text-danger"></i>
+                </div>
+                <div class="flex-grow-1 ms-3">
+                  <h6 class="card-subtitle mb-1 text-muted small">Total Vencido</h6>
+                  <h4 class="card-title mb-0 text-danger"><%= fmtBRL(kpis.totalVencido) %></h4>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-lg-8">
+          <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-white py-3">
+              <h6 class="m-0 fw-bold text-primary">Contas Fixas Cadastradas</h6>
+            </div>
+            <div class="card-body">
+              <div class="table-responsive">
+                <table id="tableContasFixas" class="table table-hover w-100">
+                  <thead>
+                    <tr>
+                      <th>Venc.</th>
+                      <th>Descrição</th>
+                      <th>Categoria</th>
+                      <th>Valor</th>
+                      <th>Status</th>
+                      <th class="text-center">Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% contasFixas.forEach(cf => { %>
+                    <tr data-id="<%= cf.id %>"
+                        data-descricao="<%= cf.descricao.replace(/"/g, '&quot;') %>"
+                        data-valor-raw="<%= Number(cf.valor).toFixed(2) %>"
+                        data-vencimento="<%= cf.vencimento %>"
+                        data-recorrencia="<%= cf.recorrencia %>"
+                        data-categoria-id="<%= cf.categoriaId || '' %>"
+                        data-status="<%= cf.status %>">
+                      <td>Dia <%= cf.vencimento %></td>
+                      <td><%= cf.descricao %></td>
+                      <td><%= cf.categoria ? cf.categoria.nome : '—' %></td>
+                      <td><%= fmtBRL(cf.valor) %></td>
+                      <td>
+                        <% if (cf.status === 'PAGO') { %>
+                          <span class="badge bg-success">Pago</span>
+                        <% } else if (cf.status === 'VENCIDO') { %>
+                          <span class="badge bg-danger">Vencido</span>
+                        <% } else { %>
+                          <span class="badge bg-warning text-dark">Pendente</span>
+                        <% } %>
+                      </td>
+                      <td>
+                        <div class="btn-toolbar justify-content-center gap-1" role="toolbar">
+                          <% if (cf.status !== 'PAGO') { %>
+                          <button type="button" class="btn btn-sm btn-outline-success btn-dar-baixa" title="Dar Baixa"><i data-lucide="check-circle" style="width:14px;"></i></button>
+                          <% } %>
+                          <button type="button" class="btn btn-sm btn-outline-secondary btn-visualizar" title="Visualizar"><i data-lucide="eye" style="width:14px;"></i></button>
+                          <button type="button" class="btn btn-sm btn-outline-secondary btn-editar"    title="Editar"><i data-lucide="edit-2" style="width:14px;"></i></button>
+                          <button type="button" class="btn btn-sm btn-outline-danger btn-excluir"      title="Excluir"><i data-lucide="trash-2" style="width:14px;"></i></button>
+                        </div>
+                      </td>
+                    </tr>
+                    <% }) %>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-3">
+              <h6 class="m-0 fw-bold text-primary">Gastos por Categoria</h6>
+            </div>
+            <div class="card-body">
+              <% if (kpis.catEntries.length === 0) { %>
+                <p class="text-muted small text-center mb-0">Nenhuma conta cadastrada.</p>
+              <% } else { %>
+                <% kpis.catEntries.forEach(([nome, val]) => { %>
+                  <% const pct = kpis.totalGeral > 0 ? Math.round((val / kpis.totalGeral) * 100) : 0 %>
+                  <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <span class="small fw-bold"><%= nome %></span>
+                      <span class="small text-muted"><%= fmtBRL(val) %></span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                      <div class="progress-bar bg-primary" role="progressbar" style="width: <%= pct %>%"></div>
+                    </div>
+                  </div>
+                <% }) %>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1100">
+  <div id="toastMsg" class="toast text-white border-0" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="d-flex">
+      <div class="toast-body fw-semibold"></div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Nova Conta Fixa -->
+<div class="modal fade" id="modalNovaContaFixa" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header border-bottom-0">
+        <h5 class="modal-title">Nova Conta Fixa</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="formNovaContaFixa" novalidate>
+          <div class="mb-3">
+            <label class="form-label small fw-bold text-muted">Descrição</label>
+            <input type="text" id="cfNovaDescricao" class="form-control shadow-sm" maxlength="200" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-bold text-muted">Categoria</label>
+            <select class="form-select shadow-sm" id="cfNovaCategoria">
+              <option value="">Sem categoria</option>
+              <% categorias.forEach(c => { %>
+                <option value="<%= c.id %>"><%= c.nome %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label small fw-bold text-muted">Valor</label>
+              <div class="input-group shadow-sm">
+                <span class="input-group-text">R$</span>
+                <input type="text" id="cfNovaValor" class="form-control" inputmode="decimal" placeholder="0,00" required>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label small fw-bold text-muted">Vencimento (dia)</label>
+              <input type="number" id="cfNovaVencimento" class="form-control shadow-sm" min="1" max="31" placeholder="Ex: 10" required>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-bold text-muted">Recorrência</label>
+            <select class="form-select shadow-sm" id="cfNovaRecorrencia" required>
+              <option value="MENSAL">Mensal</option>
+              <option value="SEMANAL">Semanal</option>
+              <option value="UNICA">Única</option>
+            </select>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer border-top-0">
+        <button type="button" class="btn btn-outline-secondary btn-sm px-4" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" form="formNovaContaFixa" class="btn btn-primary btn-sm px-4 shadow-sm">Salvar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Visualizar -->
+<div class="modal fade" id="modalVisualizarContaFixa" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header border-bottom-0">
+        <h5 class="modal-title">Detalhes da Conta Fixa</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-6">
+            <p class="small fw-bold text-muted mb-1">Vencimento</p>
+            <p class="mb-0" id="cfViewVencimento"></p>
+          </div>
+          <div class="col-6">
+            <p class="small fw-bold text-muted mb-1">Status</p>
+            <p class="mb-0" id="cfViewStatus"></p>
+          </div>
+          <div class="col-12">
+            <p class="small fw-bold text-muted mb-1">Descrição</p>
+            <p class="mb-0" id="cfViewDescricao"></p>
+          </div>
+          <div class="col-6">
+            <p class="small fw-bold text-muted mb-1">Categoria</p>
+            <p class="mb-0" id="cfViewCategoria"></p>
+          </div>
+          <div class="col-6">
+            <p class="small fw-bold text-muted mb-1">Valor</p>
+            <p class="mb-0 fw-bold" id="cfViewValor"></p>
+          </div>
+          <div class="col-6">
+            <p class="small fw-bold text-muted mb-1">Recorrência</p>
+            <p class="mb-0" id="cfViewRecorrencia"></p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer border-top-0">
+        <button type="button" class="btn btn-outline-secondary btn-sm px-4" data-bs-dismiss="modal">Fechar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Editar -->
+<div class="modal fade" id="modalEditarContaFixa" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header border-bottom-0">
+        <h5 class="modal-title">Editar Conta Fixa</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="formEditarContaFixa" novalidate>
+          <input type="hidden" id="cfEditId">
+          <div class="mb-3">
+            <label class="form-label small fw-bold text-muted">Descrição</label>
+            <input type="text" id="cfEditDescricao" class="form-control shadow-sm" maxlength="200" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-bold text-muted">Categoria</label>
+            <select class="form-select shadow-sm" id="cfEditCategoria">
+              <option value="">Sem categoria</option>
+              <% categorias.forEach(c => { %>
+                <option value="<%= c.id %>"><%= c.nome %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label small fw-bold text-muted">Valor</label>
+              <div class="input-group shadow-sm">
+                <span class="input-group-text">R$</span>
+                <input type="text" id="cfEditValor" class="form-control" inputmode="decimal" placeholder="0,00" required>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label small fw-bold text-muted">Vencimento (dia)</label>
+              <input type="number" id="cfEditVencimento" class="form-control shadow-sm" min="1" max="31" required>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label small fw-bold text-muted">Recorrência</label>
+              <select class="form-select shadow-sm" id="cfEditRecorrencia" required>
+                <option value="MENSAL">Mensal</option>
+                <option value="SEMANAL">Semanal</option>
+                <option value="UNICA">Única</option>
+              </select>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label small fw-bold text-muted">Status</label>
+              <select class="form-select shadow-sm" id="cfEditStatus" required>
+                <option value="PENDENTE">Pendente</option>
+                <option value="PAGO">Pago</option>
+                <option value="VENCIDO">Vencido</option>
+              </select>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer border-top-0">
+        <button type="button" class="btn btn-outline-secondary btn-sm px-4" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" form="formEditarContaFixa" class="btn btn-primary btn-sm px-4 shadow-sm">Salvar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Excluir -->
+<div class="modal fade" id="modalExcluirContaFixa" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header border-bottom-0">
+        <h5 class="modal-title">Excluir Conta Fixa</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body text-center">
+        <p class="mb-1">Confirma a exclusão de:</p>
+        <p class="fw-bold mb-0" id="cfExcluirDescricao"></p>
+        <input type="hidden" id="cfExcluirId">
+      </div>
+      <div class="modal-footer border-top-0 justify-content-center">
+        <button type="button" class="btn btn-outline-secondary btn-sm px-4" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" id="btnConfirmarExcluir" class="btn btn-danger btn-sm px-4">Excluir</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Dar Baixa -->
+<div class="modal fade" id="modalDarBaixaContaFixa" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header border-bottom-0">
+        <h5 class="modal-title">Dar Baixa</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted small mb-3">Conta: <strong id="cfBaixaDescricao"></strong></p>
+        <input type="hidden" id="cfBaixaId">
+        <div class="mb-3">
+          <label class="form-label small fw-bold text-muted">Banco para débito</label>
+          <select class="form-select shadow-sm" id="cfBaixaBanco" required>
+            <option value="">Selecione...</option>
+            <% bancos.forEach(b => { %>
+              <option value="<%= b.id %>"><%= b.nome %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div>
+          <label class="form-label small fw-bold text-muted">Forma de Pagamento</label>
+          <select class="form-select shadow-sm" id="cfBaixaFormaPagamento">
+            <option value="">Sem forma de pagamento</option>
+            <% formasPagamento.forEach(fp => { %>
+              <option value="<%= fp.id %>"><%= fp.nome %></option>
+            <% }) %>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer border-top-0 justify-content-center">
+        <button type="button" class="btn btn-outline-secondary btn-sm px-4" data-bs-dismiss="modal">Fechar</button>
+        <button type="button" id="btnConfirmarBaixaCF" class="btn btn-success btn-sm px-4">Salvar Baixa</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/scripts') %>
+
+<script>
+(() => {
+  const csrf = document.querySelector('meta[name="csrf-token"]').content
+
+  function escHtml(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
+  }
+
+  function fmtBRL(v) {
+    return Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+  }
+
+  function badgeHtml(status) {
+    if (status === 'PAGO')    return '<span class="badge bg-success">Pago</span>'
+    if (status === 'VENCIDO') return '<span class="badge bg-danger">Vencido</span>'
+    return '<span class="badge bg-warning text-dark">Pendente</span>'
+  }
+
+  function labelRec(r) {
+    if (r === 'MENSAL')  return 'Mensal'
+    if (r === 'SEMANAL') return 'Semanal'
+    return 'Única'
+  }
+
+  function showToast(msg, tipo = 'success') {
+    const el = document.getElementById('toastMsg')
+    el.querySelector('.toast-body').textContent = msg
+    el.classList.remove('bg-success', 'bg-danger')
+    el.classList.add(tipo === 'success' ? 'bg-success' : 'bg-danger')
+    bootstrap.Toast.getOrCreateInstance(el).show()
+  }
+
+  function buildTr(cf) {
+    const tr = document.createElement('tr')
+    tr.dataset.id          = cf.id
+    tr.dataset.descricao   = cf.descricao
+    tr.dataset.valorRaw    = Number(cf.valor).toFixed(2)
+    tr.dataset.vencimento  = cf.vencimento
+    tr.dataset.recorrencia = cf.recorrencia
+    tr.dataset.categoriaId = cf.categoriaId || ''
+    tr.dataset.status      = cf.status
+    const catNome  = cf.categoria ? escHtml(cf.categoria.nome) : '—'
+    const btnBaixa = cf.status !== 'PAGO'
+      ? `<button type="button" class="btn btn-sm btn-outline-success btn-dar-baixa" title="Dar Baixa"><i data-lucide="check-circle" style="width:14px;"></i></button>`
+      : ''
+    tr.innerHTML = `
+      <td>Dia ${cf.vencimento}</td>
+      <td>${escHtml(cf.descricao)}</td>
+      <td>${catNome}</td>
+      <td>${fmtBRL(cf.valor)}</td>
+      <td>${badgeHtml(cf.status)}</td>
+      <td>
+        <div class="btn-toolbar justify-content-center gap-1" role="toolbar">
+          ${btnBaixa}
+          <button type="button" class="btn btn-sm btn-outline-secondary btn-visualizar" title="Visualizar"><i data-lucide="eye" style="width:14px;"></i></button>
+          <button type="button" class="btn btn-sm btn-outline-secondary btn-editar" title="Editar"><i data-lucide="edit-2" style="width:14px;"></i></button>
+          <button type="button" class="btn btn-sm btn-outline-danger btn-excluir" title="Excluir"><i data-lucide="trash-2" style="width:14px;"></i></button>
+        </div>
+      </td>`
+    return tr
+  }
+
+  function trFromBtn(btn) {
+    return btn.closest('tr')
+  }
+
+  $(document).ready(() => {
+    const dt = $('#tableContasFixas').DataTable({ retrieve: true })
+
+    // ── Dar Baixa ─────────────────────────────────────────────────────────────
+    $('#tableContasFixas tbody').on('click', '.btn-dar-baixa', function () {
+      const tr = trFromBtn(this)
+      document.getElementById('cfBaixaId').value                = tr.dataset.id
+      document.getElementById('cfBaixaDescricao').textContent  = tr.dataset.descricao
+      document.getElementById('cfBaixaBanco').value             = ''
+      document.getElementById('cfBaixaFormaPagamento').value    = ''
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('modalDarBaixaContaFixa')).show()
+    })
+
+    document.getElementById('btnConfirmarBaixaCF').addEventListener('click', async () => {
+      const id              = document.getElementById('cfBaixaId').value
+      const bancoId         = document.getElementById('cfBaixaBanco').value
+      const formaPagamentoId = document.getElementById('cfBaixaFormaPagamento').value || null
+      if (!bancoId) { showToast('Selecione um banco.', 'danger'); return }
+      try {
+        const r = await fetch(`/financeiro/api/contas-fixas/${id}/baixa`, {
+          method:  'PATCH',
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+          body:    JSON.stringify({ bancoId, formaPagamentoId })
+        })
+        const json = await r.json()
+        if (!r.ok) { showToast(json.erro || 'Erro ao dar baixa.', 'danger'); return }
+
+        const trExistente = dt.rows().nodes().toArray().find(n => n.dataset.id == id)
+        if (trExistente) {
+          const trNovo = buildTr(json)
+          dt.row(trExistente).remove()
+          dt.row.add(trNovo).draw(false)
+          lucide.createIcons()
+        }
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalDarBaixaContaFixa')).hide()
+        showToast('Baixa registrada com sucesso.')
+      } catch { showToast('Erro de comunicação.', 'danger') }
+    })
+
+    // ── Visualizar ────────────────────────────────────────────────────────────
+    $('#tableContasFixas tbody').on('click', '.btn-visualizar', function () {
+      const tr = trFromBtn(this)
+      document.getElementById('cfViewVencimento').textContent  = `Dia ${tr.dataset.vencimento}`
+      document.getElementById('cfViewStatus').innerHTML        = badgeHtml(tr.dataset.status)
+      document.getElementById('cfViewDescricao').textContent   = tr.dataset.descricao
+      document.getElementById('cfViewCategoria').textContent   = $(tr).find('td').eq(2).text()
+      document.getElementById('cfViewValor').textContent       = fmtBRL(tr.dataset.valorRaw)
+      document.getElementById('cfViewRecorrencia').textContent = labelRec(tr.dataset.recorrencia)
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('modalVisualizarContaFixa')).show()
+    })
+
+    // ── Editar ────────────────────────────────────────────────────────────────
+    $('#tableContasFixas tbody').on('click', '.btn-editar', function () {
+      const tr = trFromBtn(this)
+      document.getElementById('cfEditId').value          = tr.dataset.id
+      document.getElementById('cfEditDescricao').value   = tr.dataset.descricao
+      document.getElementById('cfEditCategoria').value   = tr.dataset.categoriaId
+      document.getElementById('cfEditValor').value       = tr.dataset.valorRaw.replace('.', ',')
+      document.getElementById('cfEditVencimento').value  = tr.dataset.vencimento
+      document.getElementById('cfEditRecorrencia').value = tr.dataset.recorrencia
+      document.getElementById('cfEditStatus').value      = tr.dataset.status
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEditarContaFixa')).show()
+    })
+
+    // ── Excluir ───────────────────────────────────────────────────────────────
+    $('#tableContasFixas tbody').on('click', '.btn-excluir', function () {
+      const tr = trFromBtn(this)
+      document.getElementById('cfExcluirId').value             = tr.dataset.id
+      document.getElementById('cfExcluirDescricao').textContent = tr.dataset.descricao
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('modalExcluirContaFixa')).show()
+    })
+
+    // ── Form: Nova Conta Fixa ─────────────────────────────────────────────────
+    document.getElementById('formNovaContaFixa').addEventListener('submit', async e => {
+      e.preventDefault()
+      const body = {
+        descricao:     document.getElementById('cfNovaDescricao').value,
+        valor:         document.getElementById('cfNovaValor').value,
+        vencimento:    document.getElementById('cfNovaVencimento').value,
+        recorrencia:   document.getElementById('cfNovaRecorrencia').value,
+        categoriaId:   document.getElementById('cfNovaCategoria').value || null,
+        mesReferencia: document.getElementById('filtroMes').value
+      }
+      try {
+        const r = await fetch('/financeiro/api/contas-fixas', {
+          method:  'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+          body:    JSON.stringify(body)
+        })
+        const json = await r.json()
+        if (!r.ok) { showToast(json.erro || 'Erro ao criar.', 'danger'); return }
+        const tr = buildTr(json)
+        dt.row.add(tr).draw(false)
+        lucide.createIcons()
+        e.target.reset()
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalNovaContaFixa')).hide()
+        showToast('Conta fixa criada com sucesso.')
+      } catch { showToast('Erro de comunicação.', 'danger') }
+    })
+
+    // ── Form: Editar Conta Fixa ───────────────────────────────────────────────
+    document.getElementById('formEditarContaFixa').addEventListener('submit', async e => {
+      e.preventDefault()
+      const id = document.getElementById('cfEditId').value
+      const body = {
+        descricao:   document.getElementById('cfEditDescricao').value,
+        valor:       document.getElementById('cfEditValor').value,
+        vencimento:  document.getElementById('cfEditVencimento').value,
+        recorrencia: document.getElementById('cfEditRecorrencia').value,
+        categoriaId: document.getElementById('cfEditCategoria').value || null,
+        status:      document.getElementById('cfEditStatus').value
+      }
+      try {
+        const r = await fetch(`/financeiro/api/contas-fixas/${id}`, {
+          method:  'PUT',
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+          body:    JSON.stringify(body)
+        })
+        const json = await r.json()
+        if (!r.ok) { showToast(json.erro || 'Erro ao atualizar.', 'danger'); return }
+
+        // Encontra o TR existente e substitui pelo novo
+        const trExistente = dt.rows().nodes().toArray().find(n => n.dataset.id == id)
+        if (trExistente) {
+          const trNovo = buildTr(json)
+          dt.row(trExistente).remove()
+          dt.row.add(trNovo).draw(false)
+          lucide.createIcons()
+        }
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEditarContaFixa')).hide()
+        showToast('Conta fixa atualizada com sucesso.')
+      } catch { showToast('Erro de comunicação.', 'danger') }
+    })
+
+    // ── Confirmar Exclusão ────────────────────────────────────────────────────
+    document.getElementById('btnConfirmarExcluir').addEventListener('click', async () => {
+      const id = document.getElementById('cfExcluirId').value
+      try {
+        const r = await fetch(`/financeiro/api/contas-fixas/${id}`, {
+          method:  'DELETE',
+          headers: { 'X-CSRF-Token': csrf }
+        })
+        const json = await r.json()
+        if (!r.ok) { showToast(json.erro || 'Erro ao excluir.', 'danger'); return }
+
+        const tr = dt.rows().nodes().toArray().find(n => n.dataset.id == id)
+        if (tr) dt.row(tr).remove().draw(false)
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalExcluirContaFixa')).hide()
+        showToast('Conta fixa excluída com sucesso.')
+      } catch { showToast('Erro de comunicação.', 'danger') }
+    })
+    // ── Filtro de Mês ──────────────────────────────────────────────────────────
+    document.getElementById('filtroMes').addEventListener('change', function () {
+      window.location.href = '/financeiro/contas-fixas?mes=' + this.value
+    })
+  })
+})()
+</script>

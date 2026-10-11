@@ -1,0 +1,424 @@
+<%- include('partials/head') %>
+<%- include('partials/navbar') %>
+
+<%
+  const fmtBRL  = v => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+  const fmtData = d => new Date(d).toLocaleDateString('pt-BR', { timeZone: 'UTC' })
+  const MESES   = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho',
+                   'Julho','Agosto','Setembro','Outubro','Novembro','Dezembro']
+  const [anoStr, mesStr] = mes.split('-')
+  const nomeMes = MESES[parseInt(mesStr) - 1] + '/' + anoStr
+%>
+
+<div class="container-fluid">
+  <div class="row">
+    <%- include('partials/sidebar') %>
+
+    <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+      <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Dashboard</h1>
+      </div>
+
+      <!-- ── Cards: Patrimônio + Total Gasto + Alertas ──────────────────────── -->
+      <div class="row mb-4">
+        <div class="col-12 col-md-6 col-xl-4">
+          <div class="card shadow-sm border-0 bg-primary text-white">
+            <div class="card-body py-4">
+              <p class="small mb-1 opacity-75 text-uppercase fw-semibold">
+                <i data-lucide="landmark" style="width:14px" class="me-1"></i>Patrimônio Total
+              </p>
+              <h2 class="fw-bold mb-1"><%= fmtBRL(totalSaldo) %></h2>
+              <p class="small mb-0 opacity-75">Soma dos saldos de todos os bancos</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12 col-md-6 col-xl-4 mt-3 mt-md-0">
+          <div class="card shadow-sm border-0 bg-danger text-white">
+            <div class="card-body py-4">
+              <p class="small mb-1 opacity-75 text-uppercase fw-semibold">
+                <i data-lucide="trending-down" style="width:14px" class="me-1"></i>Total Gasto — <%= nomeMes %>
+              </p>
+              <h2 class="fw-bold mb-1"><%= fmtBRL(totalGastoMes) %></h2>
+              <p class="small mb-0 opacity-75">Fixas pagas + contas variáveis do mês</p>
+            </div>
+          </div>
+        </div>
+
+        <% if (alertas.total > 0) { %>
+        <div class="col-12 col-md-6 col-xl-4 mt-3 mt-md-0">
+          <div class="card shadow-sm border-0 bg-warning">
+            <div class="card-body py-4">
+              <p class="small mb-1 text-dark opacity-75 text-uppercase fw-semibold">
+                <i data-lucide="alert-triangle" style="width:14px" class="me-1"></i>Alertas
+              </p>
+              <h2 class="fw-bold text-dark mb-1"><%= alertas.total %></h2>
+              <p class="small text-dark mb-0 opacity-75">
+                <%= alertas.contasVencidas.length %> vencida(s) ·
+                <%= alertas.bancosNegativos.length %> banco(s) negativo(s) ·
+                <%= alertas.bancosComDivergencia.length %> divergência(s)
+              </p>
+            </div>
+          </div>
+        </div>
+        <% } %>
+      </div>
+
+      <!-- ── Tabs ───────────────────────────────────────────────────────────── -->
+      <ul class="nav nav-tabs mb-3" id="dashTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active" id="tab-resumo"    data-bs-toggle="tab" data-bs-target="#pane-resumo"    type="button">Resumo Mensal</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="tab-alertas"   data-bs-toggle="tab" data-bs-target="#pane-alertas"   type="button">
+            Alertas
+            <% if (alertas.total > 0) { %>
+            <span class="badge bg-danger ms-1"><%= alertas.total %></span>
+            <% } %>
+          </button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="tab-categorias" data-bs-toggle="tab" data-bs-target="#pane-categorias" type="button">Gastos por Categoria</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="tab-movs"      data-bs-toggle="tab" data-bs-target="#pane-movs"      type="button">Movimentações Recentes</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="tab-bancos"    data-bs-toggle="tab" data-bs-target="#pane-bancos"    type="button">Bancos</button>
+        </li>
+      </ul>
+
+      <div class="tab-content" id="dashTabsContent">
+
+        <!-- ── Tab 1: Resumo Mensal ──────────────────────────────────────────── -->
+        <div class="tab-pane fade show active" id="pane-resumo" role="tabpanel">
+          <h6 class="text-muted mb-3">Referência: <%= nomeMes %></h6>
+
+          <h6 class="fw-semibold mb-2">Contas Fixas</h6>
+          <div class="row g-3 mb-4">
+            <div class="col-6 col-xl-3">
+              <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                  <p class="small text-muted mb-1">Total Geral</p>
+                  <h5 class="fw-bold mb-0"><%= fmtBRL(kpisFixas.totalGeral) %></h5>
+                </div>
+              </div>
+            </div>
+            <div class="col-6 col-xl-3">
+              <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                  <p class="small text-muted mb-1">Pago</p>
+                  <h5 class="fw-bold text-success mb-0"><%= fmtBRL(kpisFixas.totalPago) %></h5>
+                </div>
+              </div>
+            </div>
+            <div class="col-6 col-xl-3">
+              <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                  <p class="small text-muted mb-1">Pendente</p>
+                  <h5 class="fw-bold text-warning mb-0"><%= fmtBRL(kpisFixas.totalPendente) %></h5>
+                </div>
+              </div>
+            </div>
+            <div class="col-6 col-xl-3">
+              <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                  <p class="small text-muted mb-1">Vencido</p>
+                  <h5 class="fw-bold text-danger mb-0"><%= fmtBRL(kpisFixas.totalVencido) %></h5>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h6 class="fw-semibold mb-2">Contas Variáveis</h6>
+          <div class="row g-3">
+            <div class="col-6 col-xl-3">
+              <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                  <p class="small text-muted mb-1">Total do Mês</p>
+                  <h5 class="fw-bold mb-0"><%= fmtBRL(kpisVariaveis.totalMes) %></h5>
+                </div>
+              </div>
+            </div>
+            <div class="col-6 col-xl-3">
+              <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                  <p class="small text-muted mb-1">Média Diária</p>
+                  <h5 class="fw-bold mb-0"><%= fmtBRL(kpisVariaveis.mediaDiaria) %></h5>
+                </div>
+              </div>
+            </div>
+            <div class="col-6 col-xl-3">
+              <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                  <p class="small text-muted mb-1">Lançamentos</p>
+                  <h5 class="fw-bold mb-0"><%= kpisVariaveis.lancamentos %></h5>
+                </div>
+              </div>
+            </div>
+            <div class="col-6 col-xl-3">
+              <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                  <p class="small text-muted mb-1">Maior Categoria</p>
+                  <h5 class="fw-bold mb-0 text-truncate" title="<%= kpisVariaveis.maiorCat %>"><%= kpisVariaveis.maiorCat %></h5>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Tab 2: Alertas ────────────────────────────────────────────────── -->
+        <div class="tab-pane fade" id="pane-alertas" role="tabpanel">
+          <% if (alertas.total === 0) { %>
+            <div class="alert alert-success border-0">
+              <i data-lucide="check-circle" style="width:16px" class="me-2"></i>Nenhum alerta no momento. Tudo em ordem!
+            </div>
+          <% } %>
+
+          <% if (alertas.contasVencidas.length > 0) { %>
+          <h6 class="fw-semibold mb-2">
+            <i data-lucide="clock" style="width:14px" class="me-1 text-danger"></i>
+            Contas Fixas Vencidas (<%= alertas.contasVencidas.length %>)
+          </h6>
+          <div class="table-responsive mb-4">
+            <table class="table table-sm table-hover align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>Descrição</th>
+                  <th>Vencimento</th>
+                  <th>Valor</th>
+                  <th>Categoria</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% alertas.contasVencidas.forEach(cf => { %>
+                <tr>
+                  <td><%= cf.descricao %></td>
+                  <td>Dia <%= cf.vencimento %></td>
+                  <td class="text-danger fw-semibold"><%= fmtBRL(cf.valor) %></td>
+                  <td><%= cf.categoria ? cf.categoria.nome : '—' %></td>
+                </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+          <% } %>
+
+          <% if (alertas.bancosNegativos.length > 0) { %>
+          <h6 class="fw-semibold mb-2">
+            <i data-lucide="trending-down" style="width:14px" class="me-1 text-danger"></i>
+            Bancos com Saldo Negativo (<%= alertas.bancosNegativos.length %>)
+          </h6>
+          <div class="row g-2 mb-4">
+            <% alertas.bancosNegativos.forEach(b => { %>
+            <div class="col-auto">
+              <div class="card border-danger border-2 shadow-sm">
+                <div class="card-body py-2 px-3">
+                  <p class="small fw-semibold mb-0"><%= b.nome %></p>
+                  <p class="text-danger fw-bold mb-0"><%= fmtBRL(b.saldo) %></p>
+                </div>
+              </div>
+            </div>
+            <% }) %>
+          </div>
+          <% } %>
+
+          <% if (alertas.bancosComDivergencia.length > 0) { %>
+          <h6 class="fw-semibold mb-2">
+            <i data-lucide="git-compare" style="width:14px" class="me-1 text-warning"></i>
+            Bancos com Divergência de Saldo (<%= alertas.bancosComDivergencia.length %>)
+          </h6>
+          <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>Banco</th>
+                  <th>Saldo Sistema</th>
+                  <th>Saldo Real</th>
+                  <th>Diferença</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% alertas.bancosComDivergencia.forEach(b => { %>
+                <tr>
+                  <td><%= b.nome %></td>
+                  <td><%= fmtBRL(b.saldo) %></td>
+                  <td><%= fmtBRL(b.saldoReal) %></td>
+                  <td class="text-warning fw-semibold"><%= fmtBRL(Math.abs(b.saldo - b.saldoReal)) %></td>
+                </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+          <% } %>
+        </div>
+
+        <!-- ── Tab 3: Gastos por Categoria ──────────────────────────────────── -->
+        <div class="tab-pane fade" id="pane-categorias" role="tabpanel">
+          <h6 class="text-muted mb-3">Contas Variáveis — <%= nomeMes %></h6>
+          <% if (kpisVariaveis.catEntries.length === 0) { %>
+            <div class="alert alert-light border">Nenhum gasto variável registrado neste mês.</div>
+          <% } else { %>
+          <div class="row align-items-center">
+            <div class="col-12 col-md-5 col-lg-4">
+              <canvas id="chartCategorias" height="260"></canvas>
+            </div>
+            <div class="col-12 col-md-7 col-lg-8 mt-4 mt-md-0">
+              <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle">
+                  <thead class="table-light">
+                    <tr><th>Categoria</th><th class="text-end">Total</th><th class="text-end">%</th></tr>
+                  </thead>
+                  <tbody>
+                    <% kpisVariaveis.catEntries.forEach(([nome, valor]) => { %>
+                    <tr>
+                      <td><%= nome %></td>
+                      <td class="text-end"><%= fmtBRL(valor) %></td>
+                      <td class="text-end text-muted small">
+                        <%= kpisVariaveis.totalMes > 0 ? ((valor / kpisVariaveis.totalMes) * 100).toFixed(1) + '%' : '—' %>
+                      </td>
+                    </tr>
+                    <% }) %>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <% } %>
+        </div>
+
+        <!-- ── Tab 4: Movimentações Recentes ─────────────────────────────────── -->
+        <div class="tab-pane fade" id="pane-movs" role="tabpanel">
+          <% if (movimentacoesRecentes.length === 0) { %>
+            <div class="alert alert-light border">Nenhuma movimentação registrada.</div>
+          <% } else { %>
+          <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle">
+              <thead class="table-light">
+                <tr>
+                  <th>Data</th>
+                  <th>Banco</th>
+                  <th>Descrição</th>
+                  <th>Tipo</th>
+                  <th class="text-end">Valor</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% movimentacoesRecentes.forEach(m => { %>
+                <tr>
+                  <td class="text-nowrap"><%= fmtData(m.data) %></td>
+                  <td><%= m.banco.nome %></td>
+                  <td><%= m.descricao %></td>
+                  <td>
+                    <% if (m.tipo === 'CREDITO') { %>
+                      <span class="badge bg-success">Crédito</span>
+                    <% } else { %>
+                      <span class="badge bg-danger">Débito</span>
+                    <% } %>
+                  </td>
+                  <td class="text-end fw-semibold <%= m.tipo === 'CREDITO' ? 'text-success' : 'text-danger' %>">
+                    <%= m.tipo === 'CREDITO' ? '+' : '-' %><%= fmtBRL(m.valor) %>
+                  </td>
+                </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+          <% } %>
+        </div>
+
+        <!-- ── Tab 5: Bancos ─────────────────────────────────────────────────── -->
+        <div class="tab-pane fade" id="pane-bancos" role="tabpanel">
+          <% if (bancos.length === 0) { %>
+            <div class="alert alert-light border text-muted small">
+              Nenhum banco cadastrado. Acesse <a href="/cadastro/financeiro">Cadastro Financeiro</a> para adicionar.
+            </div>
+          <% } else { %>
+          <div class="row g-3">
+            <% bancos.forEach(b => { %>
+            <div class="col-12 col-sm-6 col-xl-4">
+              <div class="card shadow-sm h-100 <%= b.saldo < 0 ? 'border-danger border-2' : '' %>">
+                <div class="card-body">
+                  <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h6 class="fw-bold mb-0"><%= b.nome %></h6>
+                    <div class="d-flex gap-1">
+                      <% if (b.saldo < 0) { %>
+                        <span class="badge bg-danger small">Negativo</span>
+                      <% } %>
+                      <% if (b.saldoReal !== null) { %>
+                        <% const diverge = Math.abs(b.saldo - b.saldoReal) > 0.01 %>
+                        <% if (diverge) { %>
+                          <span class="badge bg-warning text-dark small">Divergência</span>
+                        <% } else { %>
+                          <span class="badge bg-success small">Conciliado</span>
+                        <% } %>
+                      <% } %>
+                    </div>
+                  </div>
+                  <p class="small text-muted mb-1">Saldo no sistema</p>
+                  <h4 class="fw-bold mb-0 <%= b.saldo >= 0 ? 'text-success' : 'text-danger' %>">
+                    <%= fmtBRL(b.saldo) %>
+                  </h4>
+                  <% if (b.saldoReal !== null) { %>
+                  <div class="mt-2 pt-2 border-top">
+                    <p class="small text-muted mb-0">Saldo real: <strong><%= fmtBRL(b.saldoReal) %></strong></p>
+                  </div>
+                  <% } %>
+                </div>
+                <div class="card-footer bg-transparent border-top-0">
+                  <a href="/financeiro/contas-bancarias" class="btn btn-sm btn-outline-secondary w-100">Ver movimentações</a>
+                </div>
+              </div>
+            </div>
+            <% }) %>
+          </div>
+          <% } %>
+        </div>
+
+      </div><!-- /tab-content -->
+    </main>
+  </div>
+</div>
+
+<%- include('partials/scripts') %>
+
+<% if (kpisVariaveis.catEntries.length > 0) { %>
+<script>
+(function () {
+  const labels = <%- JSON.stringify(kpisVariaveis.catEntries.map(([n]) => n)) %>
+  const data   = <%- JSON.stringify(kpisVariaveis.catEntries.map(([,v]) => v)) %>
+
+  const PALETA = [
+    '#4e79a7','#f28e2b','#e15759','#76b7b2','#59a14f',
+    '#edc948','#b07aa1','#ff9da7','#9c755f','#bab0ac'
+  ]
+
+  const ctx = document.getElementById('chartCategorias')
+  if (ctx) {
+    new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels,
+        datasets: [{
+          data,
+          backgroundColor: PALETA.slice(0, labels.length),
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        legend: { position: 'bottom', labels: { fontSize: 11, boxWidth: 12 } },
+        tooltips: {
+          callbacks: {
+            label: function (ti, d) {
+              const val = d.datasets[0].data[ti.index]
+              return ' ' + val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+            }
+          }
+        }
+      }
+    })
+  }
+})()
+</script>
+<% } %>

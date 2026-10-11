@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login · HUE</title>
+  <link href="/assets/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/dashboard.css" rel="stylesheet">
+  <style>
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      background-color: #f8f9fa;
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="w-100 m-auto" style="max-width: 360px; padding: 1rem;">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+
+        <div class="text-center mb-4">
+          <h3 class="fw-bold mb-0">H.U.E</h3>
+          <span class="text-muted small">Heuristic Unified Entity</span>
+        </div>
+
+        <% if (erro) { %>
+          <div class="alert alert-danger alert-dismissible py-2 small" role="alert">
+            <%= erro %>
+              <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert"></button>
+          </div>
+          <% } %>
+
+            <form method="POST" action="/login" autocomplete="off" novalidate>
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <div class="mb-3">
+                <label for="email" class="form-label small fw-bold text-muted">E-mail</label>
+                <input type="email" id="email" name="email" class="form-control shadow-sm" placeholder="seu@email.com"
+                  required autofocus>
+              </div>
+              <div class="mb-4">
+                <label for="senha" class="form-label small fw-bold text-muted">Senha</label>
+                <div class="input-group shadow-sm">
+                  <input type="password" id="senha" name="senha" class="form-control" placeholder="••••••••" required>
+                  <button type="button" class="btn btn-outline-secondary" id="btnMostrarSenha" tabindex="-1">
+                    <i id="iconOlho" data-lucide="eye" style="width:16px;"></i>
+                  </button>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary w-100 shadow-sm">Entrar</button>
+            </form>
+
+      </div>
+    </div>
+    <p class="text-center text-muted mt-3" style="font-size: 0.75rem;">
+      &copy; <%= new Date().getFullYear() %> HUE &mdash; uso pessoal
+    </p>
+  </main>
+
+  <script src="/assets/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide/dist/umd/lucide.min.js"></script>
+  <script>
+    lucide.createIcons()
+    document.getElementById('btnMostrarSenha').addEventListener('click', () => {
+      const input = document.getElementById('senha')
+      const icon = document.getElementById('iconOlho')
+      if (input.type === 'password') {
+        input.type = 'text'
+        icon.setAttribute('data-lucide', 'eye-off')
+      } else {
+        input.type = 'password'
+        icon.setAttribute('data-lucide', 'eye')
+      }
+      lucide.createIcons()
+    })
+  </script>
+</body>
+
+</html>

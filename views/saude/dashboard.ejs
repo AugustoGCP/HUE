@@ -1,0 +1,288 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<div class="container-fluid">
+  <div class="row">
+    <%- include('../partials/sidebar') %>
+
+    <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4" x-data="saudeDashboard('<%= data %>')">
+
+      <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Saúde</h1>
+        <div class="btn-toolbar mb-2 mb-md-0 gap-2">
+          <input type="date" x-model="dataAtual" @change="mudarData()" class="form-control form-control-sm" style="width:160px;">
+          <a href="/saude/diario" class="btn btn-sm btn-outline-secondary">
+            <i data-lucide="clipboard-list" class="align-text-bottom" style="width:14px;"></i> Diário
+          </a>
+          <a href="/saude/evolucao" class="btn btn-sm btn-outline-secondary">
+            <i data-lucide="trending-up" class="align-text-bottom" style="width:14px;"></i> Evolução
+          </a>
+        </div>
+      </div>
+
+      <!-- ── Balanço calórico do dia ───────────────────────────────────────── -->
+      <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-3">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body text-center">
+              <div class="text-muted small mb-1">Consumidas</div>
+              <div class="fs-3 fw-bold text-primary" x-text="r.balanco?.consumidas ?? 0"></div>
+              <div class="text-muted small">kcal</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body text-center">
+              <div class="text-muted small mb-1">Gastas (exercícios)</div>
+              <div class="fs-3 fw-bold text-success" x-text="r.caloriasGastas ?? 0"></div>
+              <div class="text-muted small">kcal</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body text-center">
+              <div class="text-muted small mb-1">Líquido</div>
+              <div class="fs-3 fw-bold" :class="(r.balanco?.liquido ?? 0) > 0 ? 'text-warning' : 'text-success'" x-text="r.balanco?.liquido ?? 0"></div>
+              <div class="text-muted small">kcal</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-body text-center">
+              <div class="text-muted small mb-1">Meta Calórica</div>
+              <template x-if="r.metaAtiva?.caloriasAlvo">
+                <div>
+                  <div class="fs-3 fw-bold text-info" x-text="r.metaAtiva.caloriasAlvo"></div>
+                  <div class="text-muted small">kcal / saldo: <span :class="(r.balanco?.saldo ?? 0) >= 0 ? 'text-success' : 'text-danger'" x-text="r.balanco?.saldo ?? 0"></span></div>
+                </div>
+              </template>
+              <template x-if="!r.metaAtiva?.caloriasAlvo">
+                <div class="text-muted">—</div>
+              </template>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Macros ──────────────────────────────────────────────────────────── -->
+      <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-lg-3">
+          <div class="card border-0 shadow-sm">
+            <div class="card-body d-flex justify-content-between align-items-center">
+              <div>
+                <div class="text-muted small">Proteína</div>
+                <div class="fw-bold" x-text="(r.nutrientes?.proteina ?? 0) + ' g'"></div>
+              </div>
+              <i data-lucide="dumbbell" class="text-secondary" style="width:24px;height:24px;"></i>
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <div class="card border-0 shadow-sm">
+            <div class="card-body d-flex justify-content-between align-items-center">
+              <div>
+                <div class="text-muted small">Carboidrato</div>
+                <div class="fw-bold" x-text="(r.nutrientes?.carboidrato ?? 0) + ' g'"></div>
+              </div>
+              <i data-lucide="wheat" class="text-secondary" style="width:24px;height:24px;"></i>
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <div class="card border-0 shadow-sm">
+            <div class="card-body d-flex justify-content-between align-items-center">
+              <div>
+                <div class="text-muted small">Gordura</div>
+                <div class="fw-bold" x-text="(r.nutrientes?.gordura ?? 0) + ' g'"></div>
+              </div>
+              <i data-lucide="droplets" class="text-secondary" style="width:24px;height:24px;"></i>
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+          <div class="card border-0 shadow-sm">
+            <div class="card-body d-flex justify-content-between align-items-center">
+              <div>
+                <div class="text-muted small">Última Medida</div>
+                <template x-if="r.ultimaMedida">
+                  <div>
+                    <div class="fw-bold" x-text="r.ultimaMedida.peso + ' kg'"></div>
+                    <template x-if="r.ultimaMedida.imc != null">
+                      <div class="small text-muted">IMC <span x-text="r.ultimaMedida.imc"></span></div>
+                    </template>
+                  </div>
+                </template>
+                <template x-if="!r.ultimaMedida">
+                  <div class="text-muted">—</div>
+                </template>
+              </div>
+              <i data-lucide="scale" class="text-secondary" style="width:24px;height:24px;"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-3">
+        <!-- ── Refeições do dia ───────────────────────────────────────────────── -->
+        <div class="col-lg-7">
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
+              <span class="fw-semibold">Refeições do Dia</span>
+              <a href="/saude/diario" class="btn btn-sm btn-outline-secondary">
+                <i data-lucide="plus" style="width:14px;"></i> Registrar
+              </a>
+            </div>
+            <div class="card-body p-0">
+              <template x-if="r.refeicoes && r.refeicoes.length > 0">
+                <ul class="list-group list-group-flush">
+                  <template x-for="ref in r.refeicoes" :key="ref.id">
+                    <li class="list-group-item">
+                      <div class="d-flex justify-content-between align-items-center">
+                        <span class="fw-semibold" x-text="ref.labelTipo"></span>
+                        <span class="badge bg-secondary rounded-pill" x-text="ref.totais.calorias + ' kcal'"></span>
+                      </div>
+                      <template x-if="ref.local === 'FORA'">
+                        <div class="text-muted small">Refeição fora</div>
+                      </template>
+                      <template x-if="ref.local === 'CASA' && ref.itens.length > 0">
+                        <div class="text-muted small" x-text="ref.itens.map(i => i.alimento.nome).join(', ')"></div>
+                      </template>
+                    </li>
+                  </template>
+                </ul>
+              </template>
+              <template x-if="!r.refeicoes || r.refeicoes.length === 0">
+                <div class="text-center text-muted py-4">Nenhuma refeição registrada hoje.</div>
+              </template>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Exercícios do dia + última medida ────────────────────────────── -->
+        <div class="col-lg-5 d-flex flex-column gap-3">
+          <div class="card border-0 shadow-sm flex-fill">
+            <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
+              <span class="fw-semibold">Exercícios do Dia</span>
+              <a href="/saude/diario" class="btn btn-sm btn-outline-secondary">
+                <i data-lucide="plus" style="width:14px;"></i> Registrar
+              </a>
+            </div>
+            <div class="card-body p-0">
+              <template x-if="r.exercicios && r.exercicios.length > 0">
+                <ul class="list-group list-group-flush">
+                  <template x-for="ex in r.exercicios" :key="ex.id">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                      <div>
+                        <span class="fw-semibold" x-text="ex.descricao"></span>
+                        <div class="text-muted small" x-text="ex.duracao + ' min'"></div>
+                      </div>
+                      <span class="badge bg-success rounded-pill" x-text="ex.calorias + ' kcal'"></span>
+                    </li>
+                  </template>
+                </ul>
+              </template>
+              <template x-if="!r.exercicios || r.exercicios.length === 0">
+                <div class="text-center text-muted py-3">Nenhum exercício registrado hoje.</div>
+              </template>
+            </div>
+          </div>
+
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent fw-semibold">Última Medida Corporal</div>
+            <div class="card-body">
+              <template x-if="r.ultimaMedida">
+                <div class="row g-2 text-center">
+                  <div class="col-4">
+                    <div class="text-muted small">Peso</div>
+                    <div class="fw-bold" x-text="r.ultimaMedida.peso + ' kg'"></div>
+                  </div>
+                  <div class="col-4">
+                    <div class="text-muted small">Gordura</div>
+                    <div class="fw-bold" x-text="r.ultimaMedida.gordura != null ? r.ultimaMedida.gordura + '%' : '—'"></div>
+                  </div>
+                  <div class="col-4">
+                    <div class="text-muted small">Massa Magra</div>
+                    <div class="fw-bold" x-text="r.ultimaMedida.massaMagra != null ? r.ultimaMedida.massaMagra + ' kg' : '—'"></div>
+                  </div>
+                </div>
+              </template>
+              <template x-if="!r.ultimaMedida">
+                <div class="text-center text-muted">Nenhuma medida registrada.</div>
+              </template>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Gráfico de composição corporal ─────────────────────────────────── -->
+      <% if (medidas && medidas.length > 1) { %>
+      <div class="card border-0 shadow-sm mt-4">
+        <div class="card-header bg-transparent fw-semibold">Evolução — últimos 30 dias</div>
+        <div class="card-body">
+          <canvas id="chartEvolucao" height="100"></canvas>
+        </div>
+      </div>
+      <% } %>
+
+      <!-- Toast -->
+      <div class="position-fixed bottom-0 end-0 p-3" style="z-index:1100">
+        <div id="toastSaude" class="toast align-items-center text-white border-0" :class="toastClasse" role="alert">
+          <div class="d-flex">
+            <div class="toast-body" x-text="toastMsg"></div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<%- include('../partials/scripts') %>
+<script>
+function saudeDashboard(dataInicial) {
+  return {
+    dataAtual: dataInicial,
+    r: <%- JSON.stringify(resumo) %>,
+    toastMsg: '', toastClasse: 'bg-success',
+
+    mudarData() {
+      window.location.href = '/saude/dashboard?data=' + this.dataAtual
+    },
+
+    mostrarToast(msg, tipo = 'success') {
+      this.toastMsg   = msg
+      this.toastClasse = tipo === 'danger' ? 'bg-danger' : 'bg-success'
+      const el = document.getElementById('toastSaude')
+      bootstrap.Toast.getOrCreateInstance(el, { delay: 3500 }).show()
+    }
+  }
+}
+</script>
+
+<% if (medidas && medidas.length > 1) { %>
+<script>
+(function() {
+  const medidas = <%- JSON.stringify(medidas) %>
+  const labels  = medidas.map(m => m.data.slice(0, 10))
+  const pesos   = medidas.map(m => m.peso)
+  const massas  = medidas.map(m => m.massaMagra)
+
+  const ctx = document.getElementById('chartEvolucao').getContext('2d')
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Peso (kg)',       data: pesos,  borderColor: '#0d6efd', fill: false, tension: 0.3 },
+        { label: 'Massa Magra (kg)', data: massas, borderColor: '#198754', fill: false, tension: 0.3 }
+      ]
+    },
+    options: { responsive: true, scales: { y: { beginAtZero: false } } }
+  })
+})()
+</script>
+<% } %>

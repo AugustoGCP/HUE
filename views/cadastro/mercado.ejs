@@ -1,0 +1,478 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<div class="container-fluid">
+  <div class="row">
+    <%- include('../partials/sidebar') %>
+
+    <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+      <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Cadastro Mercado</h1>
+      </div>
+
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <ul class="nav nav-tabs mb-4" id="cadastroMercadoTabs" role="tablist">
+            <li class="nav-item">
+              <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#mercados" type="button">
+                <i data-lucide="store" class="align-text-bottom me-1" style="width:16px;"></i> Mercados
+              </button>
+            </li>
+            <li class="nav-item">
+              <button class="nav-link" data-bs-toggle="tab" data-bs-target="#produtos" type="button">
+                <i data-lucide="package" class="align-text-bottom me-1" style="width:16px;"></i> Produtos
+              </button>
+            </li>
+          </ul>
+
+          <div class="tab-content">
+
+            <!-- ── Tab: Mercados ─────────────────────────────────────────────── -->
+            <div class="tab-pane fade show active" id="mercados" x-data="mercadoCrud()">
+              <div class="row">
+
+                <div class="col-md-4">
+                  <h6 class="fw-bold mb-3 small text-muted text-uppercase">Novo Estabelecimento</h6>
+                  <form id="formMercado" @submit.prevent="criar" novalidate>
+                    <div class="mb-3">
+                      <label class="form-label small fw-bold text-muted">Nome do Mercado</label>
+                      <input type="text" id="inputNomeMercado" x-model="nome"
+                             class="form-control shadow-sm" placeholder="Ex: Carrefour" required maxlength="100">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm w-100 shadow-sm">Salvar</button>
+                  </form>
+                </div>
+
+                <div class="col-md-8 border-start px-4">
+                  <input type="search" id="mercadosSearch" x-model="busca"
+                         class="form-control form-control-sm mb-2" placeholder="Filtrar mercados...">
+                  <table id="tableMercados" class="table table-sm table-hover w-100">
+                    <thead>
+                      <tr>
+                        <th>Nome</th>
+                        <th class="text-center">Ações</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <template x-for="m in mercadosVisiveis" :key="m.id">
+                        <tr :id="`mercado-row-${m.id}`">
+                          <td class="mercado-nome" x-text="m.nome"></td>
+                          <td>
+                            <div class="btn-toolbar justify-content-center gap-1" role="toolbar">
+                              <button type="button"
+                                class="btn btn-sm btn-outline-secondary btn-editar-mercado"
+                                title="Editar"
+                                :data-id="m.id"
+                                :data-nome="m.nome"
+                                @click="abrirEditar(m)">
+                                <i data-lucide="edit-2" style="width:14px;"></i>
+                              </button>
+                              <button type="button"
+                                class="btn btn-sm btn-outline-danger btn-excluir-mercado"
+                                title="Excluir"
+                                :data-id="m.id"
+                                :data-nome="m.nome"
+                                @click="abrirExcluir(m)">
+                                <i data-lucide="trash-2" style="width:14px;"></i>
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      </template>
+                      <tr x-show="mercadosVisiveis.length === 0">
+                        <td colspan="2" class="text-center text-muted small py-3">Nenhum mercado encontrado.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Modal: Editar Mercado -->
+              <div class="modal fade" id="modalEditarMercado" x-ref="modalEditar" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-sm">
+                  <div class="modal-content border-0 shadow">
+                    <div class="modal-header border-bottom-0">
+                      <h5 class="modal-title">Editar Mercado</h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                      <form id="formEditarMercado" @submit.prevent="salvarEdicao" novalidate>
+                        <input type="hidden" id="editarMercadoId" :value="editando.id">
+                        <div class="mb-3">
+                          <label class="form-label small fw-bold text-muted">Nome do Mercado</label>
+                          <input type="text" id="editarMercadoNome" x-model="editando.nome"
+                                 class="form-control shadow-sm" required maxlength="100">
+                        </div>
+                        <div class="d-flex gap-2">
+                          <button type="button" class="btn btn-outline-secondary btn-sm w-50" data-bs-dismiss="modal">Cancelar</button>
+                          <button type="submit" class="btn btn-primary btn-sm w-50">Salvar</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Modal: Excluir Mercado -->
+              <div class="modal fade" id="modalExcluirMercado" x-ref="modalExcluir" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-sm">
+                  <div class="modal-content border-0 shadow">
+                    <div class="modal-header border-bottom-0">
+                      <h5 class="modal-title">Excluir Mercado</h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                      <p class="mb-3">Deseja excluir o mercado <strong id="excluirMercadoNome" x-text="excluindo.nome"></strong>?</p>
+                      <p class="small text-muted mb-3">Mercados vinculados a compras não podem ser excluídos.</p>
+                      <input type="hidden" id="excluirMercadoId" :value="excluindo.id">
+                      <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-outline-secondary btn-sm w-50" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-danger btn-sm w-50" id="btnConfirmarExclusaoMercado" @click="confirmarExclusao">Excluir</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div><!-- /tab mercados -->
+
+            <!-- ── Tab: Produtos ─────────────────────────────────────────────── -->
+            <div class="tab-pane fade" id="produtos" x-data="produtoCrud()">
+              <div class="row">
+
+                <div class="col-md-4">
+                  <h6 class="fw-bold mb-3 small text-muted text-uppercase">Novo Produto</h6>
+                  <form id="formProduto" @submit.prevent="criar" novalidate>
+                    <div class="mb-3">
+                      <label class="form-label small fw-bold text-muted">Nome do Produto</label>
+                      <input type="text" id="inputNomeProduto" x-model="nome"
+                             class="form-control shadow-sm" placeholder="Ex: Arroz 5kg" required maxlength="100">
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label small fw-bold text-muted">Unidade <span class="text-muted fw-normal">(opcional)</span></label>
+                      <input type="text" id="inputUnidadeProduto" x-model="unidade"
+                             class="form-control shadow-sm" placeholder="Ex: kg, un, L" maxlength="20">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm w-100 shadow-sm">Salvar</button>
+                  </form>
+                </div>
+
+                <div class="col-md-8 border-start px-4">
+                  <input type="search" id="produtosSearch" x-model="busca"
+                         class="form-control form-control-sm mb-2" placeholder="Filtrar produtos...">
+                  <table id="tableProdutos" class="table table-sm table-hover w-100">
+                    <thead>
+                      <tr>
+                        <th>Produto</th>
+                        <th>Unidade</th>
+                        <th class="text-center">Ações</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <template x-for="p in produtosVisiveis" :key="p.id">
+                        <tr :id="`produto-row-${p.id}`">
+                          <td class="produto-nome" x-text="p.nome"></td>
+                          <td class="text-muted small" x-text="p.unidade || '—'"></td>
+                          <td>
+                            <div class="btn-toolbar justify-content-center gap-1" role="toolbar">
+                              <button type="button"
+                                class="btn btn-sm btn-outline-secondary btn-editar-produto"
+                                title="Editar"
+                                :data-id="p.id"
+                                :data-nome="p.nome"
+                                @click="abrirEditar(p)">
+                                <i data-lucide="edit-2" style="width:14px;"></i>
+                              </button>
+                              <button type="button"
+                                class="btn btn-sm btn-outline-danger btn-excluir-produto"
+                                title="Excluir"
+                                :data-id="p.id"
+                                :data-nome="p.nome"
+                                @click="abrirExcluir(p)">
+                                <i data-lucide="trash-2" style="width:14px;"></i>
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      </template>
+                      <tr x-show="produtosVisiveis.length === 0">
+                        <td colspan="3" class="text-center text-muted small py-3">Nenhum produto encontrado.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Modal: Editar Produto -->
+              <div class="modal fade" id="modalEditarProduto" x-ref="modalEditar" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-sm">
+                  <div class="modal-content border-0 shadow">
+                    <div class="modal-header border-bottom-0">
+                      <h5 class="modal-title">Editar Produto</h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                      <form id="formEditarProduto" @submit.prevent="salvarEdicao" novalidate>
+                        <input type="hidden" id="editarProdutoId" :value="editando.id">
+                        <div class="mb-3">
+                          <label class="form-label small fw-bold text-muted">Nome do Produto</label>
+                          <input type="text" id="editarProdutoNome" x-model="editando.nome"
+                                 class="form-control shadow-sm" required maxlength="100">
+                        </div>
+                        <div class="mb-3">
+                          <label class="form-label small fw-bold text-muted">Unidade <span class="text-muted fw-normal">(opcional)</span></label>
+                          <input type="text" id="editarProdutoUnidade" x-model="editando.unidade"
+                                 class="form-control shadow-sm" maxlength="20">
+                        </div>
+                        <div class="d-flex gap-2">
+                          <button type="button" class="btn btn-outline-secondary btn-sm w-50" data-bs-dismiss="modal">Cancelar</button>
+                          <button type="submit" class="btn btn-primary btn-sm w-50">Salvar</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Modal: Excluir Produto -->
+              <div class="modal fade" id="modalExcluirProduto" x-ref="modalExcluir" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-sm">
+                  <div class="modal-content border-0 shadow">
+                    <div class="modal-header border-bottom-0">
+                      <h5 class="modal-title">Excluir Produto</h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                      <p class="mb-3">Deseja excluir o produto <strong id="excluirProdutoNome" x-text="excluindo.nome"></strong>?</p>
+                      <p class="small text-muted mb-3">Produtos vinculados a compras não podem ser excluídos.</p>
+                      <input type="hidden" id="excluirProdutoId" :value="excluindo.id">
+                      <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-outline-secondary btn-sm w-50" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-danger btn-sm w-50" id="btnConfirmarExclusaoProduto" @click="confirmarExclusao">Excluir</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div><!-- /tab produtos -->
+
+          </div><!-- /tab-content -->
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Toast container (global) -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1100">
+  <div id="toastHue" class="toast align-items-center border-0" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="d-flex">
+      <div class="toast-body fw-semibold" id="toastHueMsg"></div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Fechar"></button>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/scripts') %>
+
+<script>
+  function csrfHeader() {
+    return { 'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content }
+  }
+
+  function showToast(tipo, msg) {
+    const map = { success: 'text-bg-success', danger: 'text-bg-danger', warning: 'text-bg-warning' }
+    const el  = document.getElementById('toastHue')
+    el.className = `toast align-items-center border-0 ${map[tipo] || 'text-bg-secondary'}`
+    document.getElementById('toastHueMsg').textContent = msg
+    bootstrap.Toast.getOrCreateInstance(el, { delay: 4000 }).show()
+  }
+
+  window.__hue = {
+    mercados: <%- JSON.stringify(mercados) %>,
+    produtos: <%- JSON.stringify(produtos) %>
+  }
+
+  document.addEventListener('alpine:init', () => {
+
+    // ── Mercados ──────────────────────────────────────────────────────────────
+    Alpine.data('mercadoCrud', () => ({
+      mercados:  window.__hue.mercados,
+      busca:     '',
+      nome:      '',
+      editando:  { id: null, nome: '' },
+      excluindo: { id: null, nome: '' },
+
+      get mercadosVisiveis() {
+        if (!this.busca.trim()) return this.mercados
+        const q = this.busca.toLowerCase()
+        return this.mercados.filter(m => m.nome.toLowerCase().includes(q))
+      },
+
+      init() {
+        this.$nextTick(() => lucide.createIcons())
+      },
+
+      async criar() {
+        const nome = this.nome.trim()
+        if (!nome) return showToast('warning', 'Informe o nome do mercado.')
+        try {
+          const res  = await fetch('/cadastro/api/mercados', {
+            method: 'POST', headers: { 'Content-Type': 'application/json', ...csrfHeader() },
+            body: JSON.stringify({ nome })
+          })
+          const data = await res.json()
+          if (!res.ok) return showToast('danger', data.erro)
+          this.mercados.push(data)
+          this.mercados.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
+          this.nome = ''
+          showToast('success', 'Mercado salvo com sucesso.')
+          await this.$nextTick()
+          lucide.createIcons()
+        } catch {
+          showToast('danger', 'Erro ao salvar. Tente novamente.')
+        }
+      },
+
+      abrirEditar(m) {
+        this.editando = { id: m.id, nome: m.nome }
+        bootstrap.Modal.getOrCreateInstance(this.$refs.modalEditar).show()
+      },
+
+      async salvarEdicao() {
+        const nome = this.editando.nome.trim()
+        if (!nome) return showToast('warning', 'Informe o nome do mercado.')
+        try {
+          const res  = await fetch(`/cadastro/api/mercados/${this.editando.id}`, {
+            method: 'PUT', headers: { 'Content-Type': 'application/json', ...csrfHeader() },
+            body: JSON.stringify({ nome })
+          })
+          const data = await res.json()
+          if (!res.ok) return showToast('danger', data.erro)
+          const idx = this.mercados.findIndex(m => m.id === this.editando.id)
+          if (idx !== -1) this.mercados.splice(idx, 1, { ...this.mercados[idx], nome: data.nome })
+          this.busca = ''
+          bootstrap.Modal.getOrCreateInstance(this.$refs.modalEditar).hide()
+        } catch {
+          showToast('danger', 'Erro ao salvar. Tente novamente.')
+        }
+      },
+
+      abrirExcluir(m) {
+        this.excluindo = { id: m.id, nome: m.nome }
+        bootstrap.Modal.getOrCreateInstance(this.$refs.modalExcluir).show()
+      },
+
+      async confirmarExclusao() {
+        try {
+          const res = await fetch(`/cadastro/api/mercados/${this.excluindo.id}`, {
+            method: 'DELETE', headers: csrfHeader()
+          })
+          if (!res.ok) {
+            const data = await res.json()
+            bootstrap.Modal.getOrCreateInstance(this.$refs.modalExcluir).hide()
+            return showToast('danger', data.erro)
+          }
+          this.mercados = this.mercados.filter(m => m.id !== this.excluindo.id)
+          bootstrap.Modal.getOrCreateInstance(this.$refs.modalExcluir).hide()
+          showToast('success', 'Mercado excluído.')
+        } catch {
+          showToast('danger', 'Erro ao excluir. Tente novamente.')
+        }
+      }
+    }))
+
+    // ── Produtos ──────────────────────────────────────────────────────────────
+    Alpine.data('produtoCrud', () => ({
+      produtos:  window.__hue.produtos,
+      busca:     '',
+      nome:      '',
+      unidade:   '',
+      editando:  { id: null, nome: '', unidade: '' },
+      excluindo: { id: null, nome: '' },
+
+      get produtosVisiveis() {
+        if (!this.busca.trim()) return this.produtos
+        const q = this.busca.toLowerCase()
+        return this.produtos.filter(p => p.nome.toLowerCase().includes(q))
+      },
+
+      init() {
+        this.$nextTick(() => lucide.createIcons())
+      },
+
+      async criar() {
+        const nome    = this.nome.trim()
+        const unidade = this.unidade.trim()
+        if (!nome) return showToast('warning', 'Informe o nome do produto.')
+        try {
+          const res  = await fetch('/cadastro/api/produtos', {
+            method: 'POST', headers: { 'Content-Type': 'application/json', ...csrfHeader() },
+            body: JSON.stringify({ nome, unidade })
+          })
+          const data = await res.json()
+          if (!res.ok) return showToast('danger', data.erro)
+          this.produtos.push(data)
+          this.produtos.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
+          this.nome    = ''
+          this.unidade = ''
+          showToast('success', 'Produto salvo com sucesso.')
+          await this.$nextTick()
+          lucide.createIcons()
+        } catch {
+          showToast('danger', 'Erro ao salvar. Tente novamente.')
+        }
+      },
+
+      abrirEditar(p) {
+        this.editando = { id: p.id, nome: p.nome, unidade: p.unidade || '' }
+        bootstrap.Modal.getOrCreateInstance(this.$refs.modalEditar).show()
+      },
+
+      async salvarEdicao() {
+        const nome    = this.editando.nome.trim()
+        const unidade = this.editando.unidade.trim()
+        if (!nome) return showToast('warning', 'Informe o nome do produto.')
+        try {
+          const res  = await fetch(`/cadastro/api/produtos/${this.editando.id}`, {
+            method: 'PUT', headers: { 'Content-Type': 'application/json', ...csrfHeader() },
+            body: JSON.stringify({ nome, unidade })
+          })
+          const data = await res.json()
+          if (!res.ok) return showToast('danger', data.erro)
+          const idx = this.produtos.findIndex(p => p.id === this.editando.id)
+          if (idx !== -1) this.produtos.splice(idx, 1, { ...this.produtos[idx], nome: data.nome, unidade: data.unidade })
+          this.busca = ''
+          bootstrap.Modal.getOrCreateInstance(this.$refs.modalEditar).hide()
+        } catch {
+          showToast('danger', 'Erro ao salvar. Tente novamente.')
+        }
+      },
+
+      abrirExcluir(p) {
+        this.excluindo = { id: p.id, nome: p.nome }
+        bootstrap.Modal.getOrCreateInstance(this.$refs.modalExcluir).show()
+      },
+
+      async confirmarExclusao() {
+        try {
+          const res = await fetch(`/cadastro/api/produtos/${this.excluindo.id}`, {
+            method: 'DELETE', headers: csrfHeader()
+          })
+          if (!res.ok) {
+            const data = await res.json()
+            bootstrap.Modal.getOrCreateInstance(this.$refs.modalExcluir).hide()
+            return showToast('danger', data.erro)
+          }
+          this.produtos = this.produtos.filter(p => p.id !== this.excluindo.id)
+          bootstrap.Modal.getOrCreateInstance(this.$refs.modalExcluir).hide()
+          showToast('success', 'Produto excluído.')
+        } catch {
+          showToast('danger', 'Erro ao excluir. Tente novamente.')
+        }
+      }
+    }))
+
+  })
+</script>

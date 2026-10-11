@@ -1,0 +1,613 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<div class="container-fluid">
+  <div class="row">
+    <%- include('../partials/sidebar') %>
+
+    <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4"
+          x-data="saudeDiario()">
+
+      <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Diário de Saúde</h1>
+        <div class="btn-toolbar mb-2 mb-md-0 gap-2">
+          <input type="date" x-model="dataAtual" @change="mudarData()" class="form-control form-control-sm" style="width:160px;">
+        </div>
+      </div>
+
+      <!-- ── Resumo balanço ──────────────────────────────────────────────────── -->
+      <div class="row g-2 mb-4">
+        <div class="col-6 col-lg-3">
+          <div class="card border-0 shadow-sm text-center py-2">
+            <div class="text-muted small">Consumidas</div>
+            <div class="fs-5 fw-bold text-primary" x-text="r.balanco.consumidas + ' kcal'"></div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="card border-0 shadow-sm text-center py-2">
+            <div class="text-muted small">Gastas</div>
+            <div class="fs-5 fw-bold text-success" x-text="r.caloriasGastas + ' kcal'"></div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="card border-0 shadow-sm text-center py-2">
+            <div class="text-muted small">Líquido</div>
+            <div class="fs-5 fw-bold" :class="r.balanco.liquido > 0 ? 'text-warning' : 'text-success'" x-text="r.balanco.liquido + ' kcal'"></div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="card border-0 shadow-sm text-center py-2">
+            <div class="text-muted small">Saldo (meta)</div>
+            <template x-if="r.balanco.saldo !== null">
+              <div class="fs-5 fw-bold" :class="r.balanco.saldo >= 0 ? 'text-success' : 'text-danger'" x-text="r.balanco.saldo + ' kcal'"></div>
+            </template>
+            <template x-if="r.balanco.saldo === null">
+              <div class="text-muted">—</div>
+            </template>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-3">
+
+        <!-- ── Refeições ───────────────────────────────────────────────────────── -->
+        <div class="col-lg-7">
+          <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
+              <span class="fw-semibold">Refeições</span>
+              <button class="btn btn-sm btn-outline-secondary" @click="abrirModalRefeicao()">
+                <i data-lucide="plus" style="width:14px;"></i> Registrar
+              </button>
+            </div>
+            <div class="card-body p-0">
+              <template x-if="r.refeicoes.length === 0">
+                <div class="text-center text-muted py-3">Nenhuma refeição.</div>
+              </template>
+              <ul class="list-group list-group-flush">
+                <template x-for="ref in r.refeicoes" :key="ref.id">
+                  <li class="list-group-item">
+                    <div class="d-flex justify-content-between align-items-start">
+                      <div>
+                        <span class="fw-semibold" x-text="ref.labelTipo"></span>
+                        <span class="badge ms-1" :class="ref.local === 'FORA' ? 'bg-warning text-dark' : 'bg-light text-dark border'" x-text="ref.local === 'FORA' ? 'Fora' : 'Casa'"></span>
+                        <div class="text-muted small mt-1">
+                          <span x-text="ref.totais.calorias + ' kcal'"></span>
+                          · P: <span x-text="ref.totais.proteina + 'g'"></span>
+                          · C: <span x-text="ref.totais.carboidrato + 'g'"></span>
+                          · G: <span x-text="ref.totais.gordura + 'g'"></span>
+                        </div>
+                        <template x-if="ref.local === 'CASA'">
+                          <div class="text-muted small" x-text="ref.itens.map(i => i.alimento.nome + ' ' + i.quantidade + 'g').join(', ')"></div>
+                        </template>
+                        <template x-if="ref.observacao">
+                          <div class="text-muted small fst-italic" x-text="ref.observacao"></div>
+                        </template>
+                      </div>
+                      <button class="btn btn-sm btn-outline-danger ms-2" @click="removerRefeicao(ref.id)">
+                        <i data-lucide="trash-2" style="width:14px;"></i>
+                      </button>
+                    </div>
+                  </li>
+                </template>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Exercícios + Medida ─────────────────────────────────────────────── -->
+        <div class="col-lg-5 d-flex flex-column gap-3">
+
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
+              <span class="fw-semibold">Exercícios</span>
+              <button class="btn btn-sm btn-outline-secondary" @click="abrirModalExercicio()">
+                <i data-lucide="plus" style="width:14px;"></i> Registrar
+              </button>
+            </div>
+            <div class="card-body p-0">
+              <template x-if="r.exercicios.length === 0">
+                <div class="text-center text-muted py-3">Nenhum exercício.</div>
+              </template>
+              <ul class="list-group list-group-flush">
+                <template x-for="ex in r.exercicios" :key="ex.id">
+                  <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <div>
+                      <span class="fw-semibold" x-text="ex.descricao"></span>
+                      <div class="text-muted small" x-text="ex.duracao + ' min · ' + ex.calorias + ' kcal'"></div>
+                    </div>
+                    <button class="btn btn-sm btn-outline-danger" @click="removerExercicio(ex.id)">
+                      <i data-lucide="trash-2" style="width:14px;"></i>
+                    </button>
+                  </li>
+                </template>
+              </ul>
+            </div>
+          </div>
+
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent d-flex justify-content-between align-items-center">
+              <span class="fw-semibold">Medida Corporal</span>
+              <button class="btn btn-sm btn-outline-secondary" @click="abrirModalMedida()">
+                <i data-lucide="plus" style="width:14px;"></i> Registrar
+              </button>
+            </div>
+            <div class="card-body">
+              <template x-if="r.ultimaMedida">
+                <div class="row g-2 text-center">
+                  <div class="col-4">
+                    <div class="text-muted small">Peso</div>
+                    <div class="fw-bold" x-text="r.ultimaMedida.peso + ' kg'"></div>
+                  </div>
+                  <div class="col-4">
+                    <div class="text-muted small">Gordura</div>
+                    <div class="fw-bold" x-text="(r.ultimaMedida.gordura ?? r.ultimaMedida.gorduraNavy) != null ? (r.ultimaMedida.gordura ?? r.ultimaMedida.gorduraNavy) + '%' : '—'"></div>
+                  </div>
+                  <div class="col-4">
+                    <div class="text-muted small">Massa Magra</div>
+                    <div class="fw-bold" x-text="r.ultimaMedida.massaMagra != null ? r.ultimaMedida.massaMagra + ' kg' : '—'"></div>
+                  </div>
+                  <div class="col-4" x-show="r.ultimaMedida.imc != null">
+                    <div class="text-muted small">IMC</div>
+                    <div class="fw-bold" x-text="r.ultimaMedida.imc"></div>
+                  </div>
+                  <div class="col-4" x-show="r.ultimaMedida.cintura != null">
+                    <div class="text-muted small">Cintura</div>
+                    <div class="fw-bold" x-text="r.ultimaMedida.cintura + ' cm'"></div>
+                  </div>
+                  <div class="col-4" x-show="r.ultimaMedida.bracoContraido != null">
+                    <div class="text-muted small">Braço C.</div>
+                    <div class="fw-bold" x-text="r.ultimaMedida.bracoContraido + ' cm'"></div>
+                  </div>
+                </div>
+              </template>
+              <template x-if="!r.ultimaMedida">
+                <div class="text-center text-muted">Nenhuma medida registrada ainda.</div>
+              </template>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════════════════════
+           Modal: Registrar Refeição
+      ════════════════════════════════════════════════════════════════════════ -->
+      <div class="modal fade" id="modalRefeicao" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title">Registrar Refeição</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+
+              <div class="row g-3 mb-3">
+                <div class="col-md-4">
+                  <label class="form-label">Tipo</label>
+                  <select x-model="formRef.tipo" class="form-select">
+                    <option value="CAFE_DA_MANHA">Café da Manhã</option>
+                    <option value="LANCHE_MANHA">Lanche da Manhã</option>
+                    <option value="ALMOCO">Almoço</option>
+                    <option value="LANCHE_TARDE">Lanche da Tarde</option>
+                    <option value="JANTAR">Jantar</option>
+                    <option value="CEIA">Ceia</option>
+                  </select>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Local</label>
+                  <select x-model="formRef.local" class="form-select">
+                    <option value="CASA">Em Casa</option>
+                    <option value="FORA">Fora</option>
+                  </select>
+                </div>
+                <div class="col-md-4" x-show="formRef.local === 'FORA'">
+                  <label class="form-label">Banco</label>
+                  <select x-model="formRef.bancoId" class="form-select">
+                    <option value="">Selecione...</option>
+                    <template x-for="b in bancos" :key="b.id">
+                      <option :value="b.id" x-text="b.nome"></option>
+                    </template>
+                  </select>
+                </div>
+                <div class="col-md-4" x-show="formRef.local === 'FORA'">
+                  <label class="form-label">Valor (R$)</label>
+                  <input type="text" inputmode="decimal" x-model="formRef.valor" class="form-control" placeholder="0,00">
+                </div>
+                <div class="col-12">
+                  <label class="form-label">Observação</label>
+                  <input type="text" x-model="formRef.observacao" class="form-control" placeholder="Opcional">
+                </div>
+              </div>
+
+              <!-- Itens (somente CASA) -->
+              <div x-show="formRef.local === 'CASA'">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="fw-semibold">Itens</span>
+                  <button type="button" class="btn btn-sm btn-outline-secondary" @click="addItemRef()">
+                    <i data-lucide="plus" style="width:14px;"></i> Adicionar
+                  </button>
+                </div>
+                <template x-if="formRef.itens.length === 0">
+                  <p class="text-muted small">Nenhum item adicionado.</p>
+                </template>
+                <div class="table-responsive" x-show="formRef.itens.length > 0">
+                  <table class="table table-sm align-middle">
+                    <thead class="table-light">
+                      <tr>
+                        <th>Alimento</th>
+                        <th style="width:130px;">Qtd (g/ml)</th>
+                        <th class="text-muted small">kcal</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <template x-for="(item, idx) in formRef.itens" :key="idx">
+                        <tr>
+                          <td>
+                            <select x-model="item.alimentoId" class="form-select form-select-sm" @change="calcItem(idx)">
+                              <option value="">—</option>
+                              <template x-for="a in alimentos" :key="a.id">
+                                <option :value="a.id" x-text="a.nome"></option>
+                              </template>
+                            </select>
+                          </td>
+                          <td>
+                            <input type="text" inputmode="decimal" x-model="item.quantidade" @input="calcItem(idx)"
+                                   class="form-control form-control-sm" placeholder="100">
+                          </td>
+                          <td class="text-muted small" x-text="item.kcalPreview ?? '—'"></td>
+                          <td>
+                            <button class="btn btn-sm btn-outline-danger" @click="removeItemRef(idx)">
+                              <i data-lucide="trash-2" style="width:14px;"></i>
+                            </button>
+                          </td>
+                        </tr>
+                      </template>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+              <button type="button" class="btn btn-primary" @click="salvarRefeicao()">Salvar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════════════════════
+           Modal: Registrar Exercício
+      ════════════════════════════════════════════════════════════════════════ -->
+      <div class="modal fade" id="modalExercicio" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title">Registrar Exercício</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+              <div class="mb-3">
+                <label class="form-label">Exercício (catálogo)</label>
+                <select x-model="formEx.exercicioId" class="form-select" @change="preencherExercicio()">
+                  <option value="">— Personalizado —</option>
+                  <template x-for="e in exerciciosCat" :key="e.id">
+                    <option :value="e.id" x-text="e.nome"></option>
+                  </template>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Descrição <span class="text-danger">*</span></label>
+                <input type="text" x-model="formEx.descricao" class="form-control" placeholder="Ex: Corrida na esteira">
+              </div>
+              <div class="row g-3 mb-3">
+                <div class="col">
+                  <label class="form-label">Tipo</label>
+                  <select x-model="formEx.tipo" class="form-select">
+                    <option value="CARDIO">Cardio</option>
+                    <option value="MUSCULACAO">Musculação</option>
+                    <option value="FLEXIBILIDADE">Flexibilidade</option>
+                    <option value="OUTRO">Outro</option>
+                  </select>
+                </div>
+                <div class="col">
+                  <label class="form-label">Duração (min) <span class="text-danger">*</span></label>
+                  <input type="number" min="1" x-model="formEx.duracao" class="form-control" @input="estimarCalorias()">
+                </div>
+                <div class="col">
+                  <label class="form-label">Calorias (kcal)</label>
+                  <input type="number" min="0" x-model="formEx.calorias" class="form-control">
+                </div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Observação</label>
+                <input type="text" x-model="formEx.observacao" class="form-control">
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+              <button type="button" class="btn btn-primary" @click="salvarExercicio()">Salvar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════════════════════
+           Modal: Registrar Medida Corporal
+      ════════════════════════════════════════════════════════════════════════ -->
+      <div class="modal fade" id="modalMedida" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title">Registrar Medida Corporal</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+              <div class="row g-3">
+                <div class="col-md-4">
+                  <label class="form-label">Data</label>
+                  <input type="date" x-model="formMed.data" class="form-control">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Peso (kg) <span class="text-danger">*</span></label>
+                  <input type="text" inputmode="decimal" x-model="formMed.peso" class="form-control" placeholder="75,0">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Altura (cm)</label>
+                  <input type="text" inputmode="decimal" x-model="formMed.altura" class="form-control" placeholder="175">
+                </div>
+
+                <div class="col-12"><hr class="my-1"><p class="text-muted small mb-0">Composição corporal</p></div>
+                <div class="col-md-4">
+                  <label class="form-label">% Gordura</label>
+                  <input type="text" inputmode="decimal" x-model="formMed.gordura" class="form-control" placeholder="20,0">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Cintura (cm)</label>
+                  <input type="text" inputmode="decimal" x-model="formMed.cintura" class="form-control" placeholder="80">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Pescoço (cm)</label>
+                  <input type="text" inputmode="decimal" x-model="formMed.pescoco" class="form-control" placeholder="37">
+                </div>
+
+                <div class="col-12"><p class="text-muted small mb-0">Circunferências</p></div>
+                <div class="col-md-4">
+                  <label class="form-label">Peito (cm)</label>
+                  <input type="text" inputmode="decimal" x-model="formMed.peito" class="form-control" placeholder="100">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Coxa (cm)</label>
+                  <input type="text" inputmode="decimal" x-model="formMed.coxa" class="form-control" placeholder="55">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Braço relaxado (cm)</label>
+                  <input type="text" inputmode="decimal" x-model="formMed.bracoRelaxado" class="form-control" placeholder="35">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Braço contraído (cm)</label>
+                  <input type="text" inputmode="decimal" x-model="formMed.bracoContraido" class="form-control" placeholder="38">
+                </div>
+
+                <div class="col-12">
+                  <label class="form-label">Observação</label>
+                  <input type="text" x-model="formMed.observacao" class="form-control">
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+              <button type="button" class="btn btn-primary" @click="salvarMedida()">Salvar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toast -->
+      <div class="position-fixed bottom-0 end-0 p-3" style="z-index:1100">
+        <div id="toastDiario" class="toast align-items-center text-white border-0" :class="toastClasse" role="alert">
+          <div class="d-flex">
+            <div class="toast-body" x-text="toastMsg"></div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<%- include('../partials/scripts') %>
+<script>
+const _csrf = document.querySelector('meta[name="csrf-token"]').content
+
+window.__hueDiario = {
+  data:          '<%= data %>',
+  resumo:        <%- JSON.stringify(resumo) %>,
+  alimentos:     <%- JSON.stringify(alimentos) %>,
+  exerciciosCat: <%- JSON.stringify(exerciciosCat) %>,
+  bancos:        <%- JSON.stringify(bancos) %>
+}
+
+function saudeDiario() {
+  return {
+    dataAtual:     window.__hueDiario.data,
+    r:             window.__hueDiario.resumo,
+    alimentos:     window.__hueDiario.alimentos,
+    exerciciosCat: window.__hueDiario.exerciciosCat,
+    bancos:        window.__hueDiario.bancos,
+    toastMsg: '', toastClasse: 'bg-success',
+
+    // Formulários
+    formRef: { tipo: 'ALMOCO', local: 'CASA', bancoId: '', valor: '', observacao: '', itens: [] },
+    formEx:  { exercicioId: '', descricao: '', tipo: 'CARDIO', duracao: '', calorias: 0, observacao: '' },
+    formMed: { data: window.__hueDiario.data, peso: '', altura: '', gordura: '', cintura: '', pescoco: '', peito: '', coxa: '', bracoRelaxado: '', bracoContraido: '', observacao: '' },
+
+    init() { this.$nextTick(() => lucide.createIcons()) },
+
+    mudarData() { window.location.href = '/saude/diario?data=' + this.dataAtual },
+
+    // ── Refeições ──────────────────────────────────────────────────────
+    abrirModalRefeicao() {
+      this.formRef = { tipo: 'ALMOCO', local: 'CASA', bancoId: '', valor: '', observacao: '', itens: [] }
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('modalRefeicao')).show()
+    },
+
+    addItemRef() {
+      this.formRef.itens.push({ alimentoId: '', quantidade: '', kcalPreview: null })
+      this.$nextTick(() => lucide.createIcons())
+    },
+
+    removeItemRef(idx) { this.formRef.itens.splice(idx, 1) },
+
+    calcItem(idx) {
+      const item = this.formRef.itens[idx]
+      const a    = this.alimentos.find(a => a.id === parseInt(item.alimentoId))
+      const qtd  = parseFloat(String(item.quantidade).replace(',', '.'))
+      if (a && !isNaN(qtd) && qtd > 0) {
+        item.kcalPreview = parseFloat((a.calorias * qtd / 100).toFixed(1))
+      } else {
+        item.kcalPreview = null
+      }
+    },
+
+    async salvarRefeicao() {
+      const body = {
+        _csrf,
+        data:        this.dataAtual,
+        tipo:        this.formRef.tipo,
+        local:       this.formRef.local,
+        observacao:  this.formRef.observacao || null,
+        itens:       this.formRef.local === 'CASA' ? this.formRef.itens : undefined,
+        bancoId:     this.formRef.local === 'FORA' ? this.formRef.bancoId : undefined,
+        valor:       this.formRef.local === 'FORA' ? this.formRef.valor : undefined
+      }
+      try {
+        const res = await fetch('/saude/api/refeicoes', {
+          method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': _csrf },
+          body: JSON.stringify(body)
+        })
+        const data = await res.json()
+        if (!res.ok) { this.toast(data.erro || 'Erro ao salvar.', 'danger'); return }
+        if (data.naoEncontradosNaDespenca?.length) {
+          this.toast('Salvo. Não encontrado na despença: ' + data.naoEncontradosNaDespenca.join(', '), 'success')
+        } else {
+          this.toast('Refeição registrada.')
+        }
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalRefeicao')).hide()
+        await this.recarregar()
+      } catch (e) { this.toast('Erro de conexão.', 'danger') }
+    },
+
+    async removerRefeicao(id) {
+      if (!confirm('Remover refeição?')) return
+      try {
+        const res = await fetch('/saude/api/refeicoes/' + id, {
+          method: 'DELETE', headers: { 'X-CSRF-Token': _csrf }
+        })
+        if (!res.ok) { const d = await res.json(); this.toast(d.erro || 'Erro.', 'danger'); return }
+        this.toast('Refeição removida.')
+        await this.recarregar()
+      } catch (e) { this.toast('Erro de conexão.', 'danger') }
+    },
+
+    // ── Exercícios ─────────────────────────────────────────────────────
+    abrirModalExercicio() {
+      this.formEx = { exercicioId: '', descricao: '', tipo: 'CARDIO', duracao: '', calorias: 0, observacao: '' }
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('modalExercicio')).show()
+    },
+
+    preencherExercicio() {
+      const e = this.exerciciosCat.find(e => e.id === parseInt(this.formEx.exercicioId))
+      if (e) {
+        this.formEx.descricao = e.nome
+        this.formEx.tipo      = e.tipo
+        this.estimarCalorias()
+      }
+    },
+
+    estimarCalorias() {
+      const e   = this.exerciciosCat.find(e => e.id === parseInt(this.formEx.exercicioId))
+      const dur = parseInt(this.formEx.duracao)
+      if (e?.caloriasMinuto && !isNaN(dur) && dur > 0) {
+        this.formEx.calorias = Math.round(e.caloriasMinuto * dur)
+      }
+    },
+
+    async salvarExercicio() {
+      const body = {
+        _csrf,
+        data:        this.dataAtual,
+        exercicioId: this.formEx.exercicioId || null,
+        descricao:   this.formEx.descricao,
+        tipo:        this.formEx.tipo,
+        duracao:     this.formEx.duracao,
+        calorias:    this.formEx.calorias,
+        observacao:  this.formEx.observacao || null
+      }
+      try {
+        const res = await fetch('/saude/api/exercicios', {
+          method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': _csrf },
+          body: JSON.stringify(body)
+        })
+        const data = await res.json()
+        if (!res.ok) { this.toast(data.erro || 'Erro ao salvar.', 'danger'); return }
+        this.toast('Exercício registrado.')
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalExercicio')).hide()
+        await this.recarregar()
+      } catch (e) { this.toast('Erro de conexão.', 'danger') }
+    },
+
+    async removerExercicio(id) {
+      if (!confirm('Remover exercício?')) return
+      try {
+        const res = await fetch('/saude/api/exercicios/' + id, {
+          method: 'DELETE', headers: { 'X-CSRF-Token': _csrf }
+        })
+        if (!res.ok) { const d = await res.json(); this.toast(d.erro || 'Erro.', 'danger'); return }
+        this.toast('Exercício removido.')
+        await this.recarregar()
+      } catch (e) { this.toast('Erro de conexão.', 'danger') }
+    },
+
+    // ── Medida Corporal ────────────────────────────────────────────────
+    abrirModalMedida() {
+      this.formMed = { data: this.dataAtual, peso: '', altura: '', gordura: '', cintura: '', pescoco: '', peito: '', coxa: '', bracoRelaxado: '', bracoContraido: '', observacao: '' }
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('modalMedida')).show()
+    },
+
+    async salvarMedida() {
+      try {
+        const res = await fetch('/saude/api/medidas', {
+          method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': _csrf },
+          body: JSON.stringify({ _csrf, ...this.formMed })
+        })
+        const data = await res.json()
+        if (!res.ok) { this.toast(data.erro || 'Erro ao salvar.', 'danger'); return }
+        this.toast('Medida registrada.')
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalMedida')).hide()
+        await this.recarregar()
+      } catch (e) { this.toast('Erro de conexão.', 'danger') }
+    },
+
+    // ── Helpers ────────────────────────────────────────────────────────
+    async recarregar() {
+      try {
+        const res = await fetch('/saude/api/resumo?data=' + this.dataAtual)
+        if (res.ok) {
+          this.r = await res.json()
+          this.$nextTick(() => lucide.createIcons())
+        }
+      } catch (e) {}
+    },
+
+    toast(msg, tipo = 'success') {
+      this.toastMsg    = msg
+      this.toastClasse = tipo === 'danger' ? 'bg-danger' : 'bg-success'
+      const el = document.getElementById('toastDiario')
+      bootstrap.Toast.getOrCreateInstance(el, { delay: 4000 }).show()
+    }
+  }
+}
+</script>

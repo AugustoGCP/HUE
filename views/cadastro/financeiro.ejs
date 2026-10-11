@@ -1,0 +1,1160 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<div class="container-fluid">
+  <div class="row">
+    <%- include('../partials/sidebar') %>
+
+    <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+      <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Cadastro Financeiro</h1>
+      </div>
+
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <ul class="nav nav-tabs mb-4" id="cadastroFinanceiroTabs" role="tablist">
+            <li class="nav-item">
+              <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#bancos" type="button">
+                <i data-lucide="building-2" class="align-text-bottom me-1" style="width:16px;"></i> Bancos
+              </button>
+            </li>
+            <li class="nav-item">
+              <button class="nav-link" data-bs-toggle="tab" data-bs-target="#categoriasFin" type="button">
+                <i data-lucide="tag" class="align-text-bottom me-1" style="width:16px;"></i> Categorias
+              </button>
+            </li>
+            <li class="nav-item">
+              <button class="nav-link" data-bs-toggle="tab" data-bs-target="#receitas" type="button">
+                <i data-lucide="circle-dollar-sign" class="align-text-bottom me-1" style="width:16px;"></i> Receitas
+              </button>
+            </li>
+            <li class="nav-item">
+              <button class="nav-link" data-bs-toggle="tab" data-bs-target="#formasPagamento" type="button">
+                <i data-lucide="credit-card" class="align-text-bottom me-1" style="width:16px;"></i> Formas de Pagamento
+              </button>
+            </li>
+            <li class="nav-item">
+              <button class="nav-link" data-bs-toggle="tab" data-bs-target="#cartoes" type="button">
+                <i data-lucide="wallet-cards" class="align-text-bottom me-1" style="width:16px;"></i> Cartões
+              </button>
+            </li>
+          </ul>
+          <div class="tab-content">
+
+            <!-- Tab: Bancos -->
+            <div class="tab-pane fade show active" id="bancos" x-data="bancoCrud()">
+
+              <div class="row">
+                <div class="col-md-4">
+                  <h6 class="fw-bold mb-3 small text-muted text-uppercase">Novo Banco</h6>
+                  <form id="formBanco" @submit.prevent="criar" novalidate>
+                    <div class="mb-3">
+                      <label class="form-label small fw-bold text-muted">Nome do Banco</label>
+                      <input type="text" id="inputNomeBanco" x-model="nome"
+                             class="form-control shadow-sm" placeholder="Ex: Itaú" required maxlength="100">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm w-100 shadow-sm">Salvar</button>
+                  </form>
+                </div>
+
+                <div class="col-md-8 border-start px-4">
+                  <input type="search" id="bancosSearch" x-model="busca"
+                         class="form-control form-control-sm mb-2" placeholder="Filtrar bancos...">
+                  <table id="tableBancos" class="table table-sm table-hover w-100">
+                    <thead>
+                      <tr>
+                        <th>Banco</th>
+                        <th class="text-center">Ações</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <template x-for="banco in bancosVisiveis" :key="banco.id">
+                        <tr :id="`banco-row-${banco.id}`">
+                          <td class="banco-nome" x-text="banco.nome"></td>
+                          <td>
+                            <div class="btn-toolbar justify-content-center gap-1" role="toolbar">
+                              <button type="button"
+                                class="btn btn-sm btn-outline-secondary btn-editar-banco"
+                                title="Editar"
+                                :data-id="banco.id"
+                                :data-nome="banco.nome"
+                                @click="abrirEditar(banco)">
+                                <i data-lucide="edit-2" style="width:14px;"></i>
+                              </button>
+                              <button type="button"
+                                class="btn btn-sm btn-outline-danger btn-excluir-banco"
+                                title="Excluir"
+                                :data-id="banco.id"
+                                :data-nome="banco.nome"
+                                @click="abrirExcluir(banco)">
+                                <i data-lucide="trash-2" style="width:14px;"></i>
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      </template>
+                      <tr x-show="bancosVisiveis.length === 0">
+                        <td colspan="2" class="text-center text-muted small py-3">Nenhum banco encontrado.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Modal: Editar Banco -->
+              <div class="modal fade" id="modalEditarBanco" x-ref="modalEditar" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-sm">
+                  <div class="modal-content border-0 shadow">
+                    <div class="modal-header border-bottom-0">
+                      <h5 class="modal-title">Editar Banco</h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="formEditarBanco" @submit.prevent="salvarEdicao" novalidate>
+                        <input type="hidden" id="editarBancoId" :value="editando.id">
+                        <div class="mb-3">
+                          <label class="form-label small fw-bold text-muted">Nome do Banco</label>
+                          <input type="text" id="editarBancoNome" x-model="editando.nome"
+                                 class="form-control shadow-sm" required maxlength="100">
+                        </div>
+                        <div class="d-flex gap-2">
+                          <button type="button" class="btn btn-outline-secondary btn-sm w-50" data-bs-dismiss="modal">Cancelar</button>
+                          <button type="submit" class="btn btn-primary btn-sm w-50">Salvar</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Modal: Confirmar Exclusão Banco -->
+              <div class="modal fade" id="modalExcluirBanco" x-ref="modalExcluir" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-sm">
+                  <div class="modal-content border-0 shadow">
+                    <div class="modal-header border-bottom-0">
+                      <h5 class="modal-title">Excluir Banco</h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                      <p class="mb-3">Deseja excluir o banco <strong id="excluirBancoNome" x-text="excluindo.nome"></strong>?</p>
+                      <p class="small text-muted mb-3">O banco será desativado e não aparecerá mais nas listagens.</p>
+                      <input type="hidden" id="excluirBancoId" :value="excluindo.id">
+                      <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-outline-secondary btn-sm w-50" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-danger btn-sm w-50" id="btnConfirmarExclusaoBanco" @click="confirmarExclusao">Excluir</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Tab: Categorias -->
+            <div class="tab-pane fade" id="categoriasFin" x-data="categoriaCrud()">
+
+              <div class="row">
+                <div class="col-md-4">
+                  <h6 class="fw-bold mb-3 small text-muted text-uppercase">Nova Categoria</h6>
+                  <form id="formCategoriaFin" @submit.prevent="criar" novalidate>
+                    <div class="mb-3">
+                      <label class="form-label small fw-bold text-muted">Nome da Categoria</label>
+                      <input type="text" id="inputNomeCategoria" x-model="nome"
+                             class="form-control shadow-sm" placeholder="Ex: Alimentação" required maxlength="100">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm w-100 shadow-sm">Salvar</button>
+                  </form>
+                </div>
+
+                <div class="col-md-8 border-start px-4">
+                  <input type="search" id="categoriasSearch" x-model="busca"
+                         class="form-control form-control-sm mb-2" placeholder="Filtrar categorias...">
+                  <table id="tableCategorias" class="table table-sm table-hover w-100">
+                    <thead>
+                      <tr>
+                        <th>Categoria</th>
+                        <th class="text-center">Ações</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <template x-for="cat in categoriasVisiveis" :key="cat.id">
+                        <tr :id="`categoria-row-${cat.id}`">
+                          <td class="categoria-nome" x-text="cat.nome"></td>
+                          <td>
+                            <div class="btn-toolbar justify-content-center gap-1" role="toolbar">
+                              <button type="button"
+                                class="btn btn-sm btn-outline-secondary btn-editar-categoria"
+                                title="Editar"
+                                :data-id="cat.id"
+                                :data-nome="cat.nome"
+                                @click="abrirEditar(cat)">
+                                <i data-lucide="edit-2" style="width:14px;"></i>
+                              </button>
+                              <button type="button"
+                                class="btn btn-sm btn-outline-danger btn-excluir-categoria"
+                                title="Excluir"
+                                :data-id="cat.id"
+                                :data-nome="cat.nome"
+                                @click="abrirExcluir(cat)">
+                                <i data-lucide="trash-2" style="width:14px;"></i>
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      </template>
+                      <tr x-show="categoriasVisiveis.length === 0">
+                        <td colspan="2" class="text-center text-muted small py-3">Nenhuma categoria encontrada.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Modal: Editar Categoria -->
+              <div class="modal fade" id="modalEditarCategoria" x-ref="modalEditar" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-sm">
+                  <div class="modal-content border-0 shadow">
+                    <div class="modal-header border-bottom-0">
+                      <h5 class="modal-title">Editar Categoria</h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                      <form id="formEditarCategoria" @submit.prevent="salvarEdicao" novalidate>
+                        <input type="hidden" id="editarCategoriaId" :value="editando.id">
+                        <div class="mb-3">
+                          <label class="form-label small fw-bold text-muted">Nome da Categoria</label>
+                          <input type="text" id="editarCategoriaNome" x-model="editando.nome"
+                                 class="form-control shadow-sm" required maxlength="100">
+                        </div>
+                        <div class="d-flex gap-2">
+                          <button type="button" class="btn btn-outline-secondary btn-sm w-50" data-bs-dismiss="modal">Cancelar</button>
+                          <button type="submit" class="btn btn-primary btn-sm w-50">Salvar</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Modal: Confirmar Exclusão Categoria -->
+              <div class="modal fade" id="modalExcluirCategoria" x-ref="modalExcluir" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-sm">
+                  <div class="modal-content border-0 shadow">
+                    <div class="modal-header border-bottom-0">
+                      <h5 class="modal-title">Excluir Categoria</h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                      <p class="mb-3">Deseja excluir a categoria <strong x-text="excluindo.nome"></strong>?</p>
+                      <p class="small text-muted mb-3">Categorias em uso não poderão ser excluídas.</p>
+                      <input type="hidden" id="excluirCategoriaId" :value="excluindo.id">
+                      <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-outline-secondary btn-sm w-50" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-danger btn-sm w-50" id="btnConfirmarExclusaoCategoria" @click="confirmarExclusao">Excluir</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Tab: Receitas -->
+            <div class="tab-pane fade" id="receitas" x-data="receitaCrud()">
+
+              <div class="row">
+                <div class="col-md-4">
+                  <h6 class="fw-bold mb-3 small text-muted text-uppercase">Nova Receita</h6>
+                  <form id="formReceita" @submit.prevent="criar" novalidate>
+                    <div class="mb-3">
+                      <label class="form-label small fw-bold text-muted">Descrição</label>
+                      <input type="text" id="inputDescricaoReceita" x-model="form.descricao"
+                             class="form-control shadow-sm" :class="{ 'is-invalid': erros.descricao }"
+                             placeholder="Ex: Salário" required maxlength="150">
+                      <div class="invalid-feedback" x-show="erros.descricao" x-text="erros.descricao" style="display:none"></div>
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label small fw-bold text-muted">Valor</label>
+                      <div class="input-group shadow-sm" :class="{ 'has-validation': erros.valor }">
+                        <span class="input-group-text">R$</span>
+                        <input type="text" id="inputValorReceita" x-model="form.valor"
+                               class="form-control" :class="{ 'is-invalid': erros.valor }"
+                               inputmode="decimal" placeholder="0,00" required>
+                        <div class="invalid-feedback" x-show="erros.valor" x-text="erros.valor" style="display:none"></div>
+                      </div>
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label small fw-bold text-muted">Banco</label>
+                      <select id="selectBancoReceita" x-model="form.bancoId"
+                              class="form-select shadow-sm" :class="{ 'is-invalid': erros.bancoId }" required>
+                        <option value="">Selecione...</option>
+                        <template x-for="b in bancosDisp" :key="b.id">
+                          <option :value="b.id" x-text="b.nome"></option>
+                        </template>
+                      </select>
+                      <div class="invalid-feedback" x-show="erros.bancoId" x-text="erros.bancoId" style="display:none"></div>
+                    </div>
+                    <div class="row">
+                      <div class="col-7 mb-3">
+                        <label class="form-label small fw-bold text-muted">Recorrência</label>
+                        <select id="selectRecorrenciaReceita" x-model="form.recorrencia"
+                                class="form-select shadow-sm" :class="{ 'is-invalid': erros.recorrencia }" required>
+                          <option value="">Selecione...</option>
+                          <option value="MENSAL">Mensal</option>
+                          <option value="SEMANAL">Semanal</option>
+                          <option value="UNICA">Única</option>
+                        </select>
+                        <div class="invalid-feedback" x-show="erros.recorrencia" x-text="erros.recorrencia" style="display:none"></div>
+                      </div>
+                      <div class="col-5 mb-3">
+                        <label class="form-label small fw-bold text-muted">Dia do receb.</label>
+                        <input type="number" id="inputDiaReceita" x-model="form.diaReceb"
+                               class="form-control shadow-sm" :class="{ 'is-invalid': erros.diaReceb }"
+                               min="1" max="31" placeholder="Ex: 5" required>
+                        <div class="invalid-feedback" x-show="erros.diaReceb" x-text="erros.diaReceb" style="display:none"></div>
+                      </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm w-100 shadow-sm">Salvar</button>
+                  </form>
+                </div>
+
+                <div class="col-md-8 border-start px-4">
+                  <input type="search" id="receitasSearch" x-model="busca"
+                         class="form-control form-control-sm mb-2" placeholder="Filtrar receitas...">
+                  <table id="tableReceitas" class="table table-sm table-hover w-100">
+                    <thead>
+                      <tr>
+                        <th>Descrição</th>
+                        <th>Valor</th>
+                        <th>Banco</th>
+                        <th>Recorrência</th>
+                        <th>Dia</th>
+                        <th class="text-center">Ações</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <template x-for="r in receitasVisiveis" :key="r.id">
+                        <tr :id="`receita-row-${r.id}`">
+                          <td class="receita-descricao" x-text="r.descricao"></td>
+                          <td class="receita-valor" x-text="formatarValor(r.valor)"></td>
+                          <td class="receita-banco" x-text="r.banco.nome"></td>
+                          <td class="receita-recorrencia" x-text="recorrenciaLabel(r.recorrencia)"></td>
+                          <td class="receita-dia" x-text="r.diaReceb"></td>
+                          <td>
+                            <div class="btn-toolbar justify-content-center gap-1" role="toolbar">
+                              <button type="button"
+                                class="btn btn-sm btn-outline-secondary btn-editar-receita"
+                                title="Editar"
+                                :data-id="r.id"
+                                :data-descricao="r.descricao"
+                                @click="abrirEditar(r)">
+                                <i data-lucide="edit-2" style="width:14px;"></i>
+                              </button>
+                              <button type="button"
+                                class="btn btn-sm btn-outline-danger btn-excluir-receita"
+                                title="Excluir"
+                                :data-id="r.id"
+                                :data-descricao="r.descricao"
+                                @click="abrirExcluir(r)">
+                                <i data-lucide="trash-2" style="width:14px;"></i>
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      </template>
+                      <tr x-show="receitasVisiveis.length === 0">
+                        <td colspan="6" class="text-center text-muted small py-3">Nenhuma receita encontrada.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Modal: Editar Receita -->
+              <div class="modal fade" id="modalEditarReceita" x-ref="modalEditar" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                  <div class="modal-content border-0 shadow">
+                    <div class="modal-header border-bottom-0">
+                      <h5 class="modal-title">Editar Receita</h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                      <form id="formEditarReceita" @submit.prevent="salvarEdicao" novalidate>
+                        <div class="mb-3">
+                          <label class="form-label small fw-bold text-muted">Descrição</label>
+                          <input type="text" id="editarReceitaDescricao" x-model="editando.descricao"
+                                 class="form-control shadow-sm" :class="{ 'is-invalid': editarErros.descricao }"
+                                 required maxlength="150">
+                          <div class="invalid-feedback" x-show="editarErros.descricao" x-text="editarErros.descricao" style="display:none"></div>
+                        </div>
+                        <div class="mb-3">
+                          <label class="form-label small fw-bold text-muted">Valor</label>
+                          <div class="input-group shadow-sm" :class="{ 'has-validation': editarErros.valor }">
+                            <span class="input-group-text">R$</span>
+                            <input type="text" id="editarReceitaValor" x-model="editando.valor"
+                                   class="form-control" :class="{ 'is-invalid': editarErros.valor }"
+                                   inputmode="decimal" required>
+                            <div class="invalid-feedback" x-show="editarErros.valor" x-text="editarErros.valor" style="display:none"></div>
+                          </div>
+                        </div>
+                        <div class="mb-3">
+                          <label class="form-label small fw-bold text-muted">Banco</label>
+                          <select id="editarReceitaBanco" x-model="editando.bancoId"
+                                  class="form-select shadow-sm" :class="{ 'is-invalid': editarErros.bancoId }" required>
+                            <option value="">Selecione...</option>
+                            <template x-for="b in bancosDisp" :key="b.id">
+                              <option :value="String(b.id)" x-text="b.nome"></option>
+                            </template>
+                          </select>
+                          <div class="invalid-feedback" x-show="editarErros.bancoId" x-text="editarErros.bancoId" style="display:none"></div>
+                        </div>
+                        <div class="row">
+                          <div class="col-7 mb-3">
+                            <label class="form-label small fw-bold text-muted">Recorrência</label>
+                            <select id="editarReceitaRecorrencia" x-model="editando.recorrencia"
+                                    class="form-select shadow-sm" :class="{ 'is-invalid': editarErros.recorrencia }" required>
+                              <option value="">Selecione...</option>
+                              <option value="MENSAL">Mensal</option>
+                              <option value="SEMANAL">Semanal</option>
+                              <option value="UNICA">Única</option>
+                            </select>
+                            <div class="invalid-feedback" x-show="editarErros.recorrencia" x-text="editarErros.recorrencia" style="display:none"></div>
+                          </div>
+                          <div class="col-5 mb-3">
+                            <label class="form-label small fw-bold text-muted">Dia do receb.</label>
+                            <input type="number" id="editarReceitaDia" x-model="editando.diaReceb"
+                                   class="form-control shadow-sm" :class="{ 'is-invalid': editarErros.diaReceb }"
+                                   min="1" max="31" required>
+                            <div class="invalid-feedback" x-show="editarErros.diaReceb" x-text="editarErros.diaReceb" style="display:none"></div>
+                          </div>
+                        </div>
+                        <div class="d-flex gap-2">
+                          <button type="button" class="btn btn-outline-secondary btn-sm w-50" data-bs-dismiss="modal">Cancelar</button>
+                          <button type="submit" class="btn btn-primary btn-sm w-50">Salvar</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Modal: Confirmar Exclusão Receita -->
+              <div class="modal fade" id="modalExcluirReceita" x-ref="modalExcluir" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-sm">
+                  <div class="modal-content border-0 shadow">
+                    <div class="modal-header border-bottom-0">
+                      <h5 class="modal-title">Excluir Receita</h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                      <p class="mb-3">Deseja excluir a receita <strong id="excluirReceitaDescricao" x-text="excluindo.descricao"></strong>?</p>
+                      <p class="small text-muted mb-3">A receita será desativada e não aparecerá mais nas listagens.</p>
+                      <input type="hidden" id="excluirReceitaId" :value="excluindo.id">
+                      <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-outline-secondary btn-sm w-50" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-danger btn-sm w-50" id="btnConfirmarExclusaoReceita" @click="confirmarExclusao">Excluir</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Tab: Formas de Pagamento -->
+            <div class="tab-pane fade" id="formasPagamento" x-data="formaPagamentoCrud()">
+
+              <div class="row">
+                <div class="col-md-4">
+                  <h6 class="fw-bold mb-3 small text-muted text-uppercase">Nova Forma de Pagamento</h6>
+                  <form id="formFormaPagamento" @submit.prevent="criar" novalidate>
+                    <div class="mb-3">
+                      <label class="form-label small fw-bold text-muted">Nome</label>
+                      <input type="text" id="inputNomeFormaPagamento" x-model="nome"
+                             class="form-control shadow-sm" placeholder="Ex: PIX" required maxlength="100">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm w-100 shadow-sm">Salvar</button>
+                  </form>
+                </div>
+
+                <div class="col-md-8 border-start px-4">
+                  <input type="search" id="formasPagamentoSearch" x-model="busca"
+                         class="form-control form-control-sm mb-2" placeholder="Filtrar...">
+                  <table id="tableFormasPagamento" class="table table-sm table-hover w-100">
+                    <thead>
+                      <tr>
+                        <th>Forma de Pagamento</th>
+                        <th class="text-center">Ações</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <template x-for="fp in formasVisiveis" :key="fp.id">
+                        <tr :id="`fp-row-${fp.id}`">
+                          <td class="fp-nome" x-text="fp.nome"></td>
+                          <td>
+                            <div class="btn-toolbar justify-content-center gap-1" role="toolbar">
+                              <button type="button"
+                                class="btn btn-sm btn-outline-secondary btn-editar-fp"
+                                title="Editar"
+                                :data-id="fp.id"
+                                @click="abrirEditar(fp)">
+                                <i data-lucide="edit-2" style="width:14px;"></i>
+                              </button>
+                              <button type="button"
+                                class="btn btn-sm btn-outline-danger btn-excluir-fp"
+                                title="Excluir"
+                                :data-id="fp.id"
+                                @click="abrirExcluir(fp)">
+                                <i data-lucide="trash-2" style="width:14px;"></i>
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      </template>
+                      <tr x-show="formasVisiveis.length === 0">
+                        <td colspan="2" class="text-center text-muted small py-3">Nenhuma forma de pagamento encontrada.</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Modal: Editar Forma de Pagamento -->
+              <div class="modal fade" id="modalEditarFormaPagamento" x-ref="modalEditar" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-sm">
+                  <div class="modal-content border-0 shadow">
+                    <div class="modal-header border-bottom-0">
+                      <h5 class="modal-title">Editar Forma de Pagamento</h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                      <form id="formEditarFormaPagamento" @submit.prevent="salvarEdicao" novalidate>
+                        <input type="hidden" :value="editando.id">
+                        <div class="mb-3">
+                          <label class="form-label small fw-bold text-muted">Nome</label>
+                          <input type="text" id="editarFormaPagamentoNome" x-model="editando.nome"
+                                 class="form-control shadow-sm" required maxlength="100">
+                        </div>
+                        <div class="d-flex gap-2">
+                          <button type="button" class="btn btn-outline-secondary btn-sm w-50" data-bs-dismiss="modal">Cancelar</button>
+                          <button type="submit" class="btn btn-primary btn-sm w-50">Salvar</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Modal: Confirmar Exclusão Forma de Pagamento -->
+              <div class="modal fade" id="modalExcluirFormaPagamento" x-ref="modalExcluir" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-sm">
+                  <div class="modal-content border-0 shadow">
+                    <div class="modal-header border-bottom-0">
+                      <h5 class="modal-title">Excluir Forma de Pagamento</h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                      <p class="mb-3">Deseja excluir <strong id="excluirFormaPagamentoNome" x-text="excluindo.nome"></strong>?</p>
+                      <p class="small text-muted mb-3">Formas de pagamento em uso não poderão ser excluídas.</p>
+                      <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-outline-secondary btn-sm w-50" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-danger btn-sm w-50" id="btnConfirmarExclusaoFP" @click="confirmarExclusao">Excluir</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Tab: Cartões -->
+            <div class="tab-pane fade" id="cartoes" x-data="cartaoCrud()">
+
+              <div class="row">
+                <div class="col-md-4">
+                  <h6 class="fw-bold mb-3 small text-muted text-uppercase">Novo Cartão</h6>
+                  <form id="formCartao" @submit.prevent="criar" novalidate>
+                    <div class="mb-3">
+                      <label class="form-label small fw-bold text-muted">Nome do Cartão</label>
+                      <input type="text" x-model="nome" class="form-control shadow-sm"
+                             placeholder="Ex: Nubank" required maxlength="100">
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label small fw-bold text-muted">Limite (R$)</label>
+                      <input type="text" x-model="limite" inputmode="decimal"
+                             class="form-control shadow-sm" placeholder="0,00" required>
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label small fw-bold text-muted">Dia de Vencimento da Fatura</label>
+                      <input type="number" x-model="diaVencimento" class="form-control shadow-sm"
+                             placeholder="Ex: 10" min="1" max="31" required>
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label small fw-bold text-muted">Banco para Pagamento</label>
+                      <select x-model="bancoId" class="form-select shadow-sm">
+                        <option value="">Sem banco vinculado</option>
+                        <% bancos.forEach(b => { %>
+                          <option value="<%= b.id %>"><%= b.nome %></option>
+                        <% }) %>
+                      </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm w-100 shadow-sm">Salvar</button>
+                  </form>
+                </div>
+
+                <div class="col-md-8 border-start px-4">
+                  <table class="table table-sm table-hover w-100">
+                    <thead>
+                      <tr>
+                        <th>Nome</th>
+                        <th>Limite</th>
+                        <th>Vencimento</th>
+                        <th>Banco</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <template x-if="cartoes.length === 0">
+                        <tr><td colspan="5" class="text-muted text-center">Nenhum cartão cadastrado</td></tr>
+                      </template>
+                      <template x-for="c in cartoes" :key="c.id">
+                        <tr>
+                          <td x-text="c.nome"></td>
+                          <td x-text="fmtBRL(c.limite)"></td>
+                          <td>Dia <span x-text="c.diaVencimento"></span></td>
+                          <td x-text="c.banco ? c.banco.nome : '—'"></td>
+                          <td class="text-end">
+                            <button class="btn btn-sm btn-outline-danger" @click="abrirExcluir(c)">
+                              <i data-lucide="trash-2" style="width:14px;"></i>
+                            </button>
+                          </td>
+                        </tr>
+                      </template>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Modal Excluir Cartão -->
+              <div class="modal fade" id="modalExcluirCartao" tabindex="-1" x-ref="modalExcluir">
+                <div class="modal-dialog modal-dialog-centered modal-sm">
+                  <div class="modal-content">
+                    <div class="modal-header">
+                      <h5 class="modal-title">Excluir Cartão</h5>
+                      <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                      <p>Excluir <strong x-text="excluindo.nome"></strong>?</p>
+                      <p class="small text-muted">A conta fixa vinculada também será removida.</p>
+                      <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-outline-secondary btn-sm w-50" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="button" class="btn btn-danger btn-sm w-50" @click="confirmarExclusao">Excluir</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Toast container (global) -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1100">
+  <div id="toastHue" class="toast align-items-center border-0" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="d-flex">
+      <div class="toast-body fw-semibold" id="toastHueMsg"></div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Fechar"></button>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/scripts') %>
+
+<script>
+  // Lê o token CSRF do meta tag injetado pelo servidor
+  function csrfHeader() {
+    return { 'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content }
+  }
+
+  function showToast(tipo, msg) {
+    const map = { success: 'text-bg-success', danger: 'text-bg-danger', warning: 'text-bg-warning' }
+    const el  = document.getElementById('toastHue')
+    el.className = `toast align-items-center border-0 ${map[tipo] || 'text-bg-secondary'}`
+    document.getElementById('toastHueMsg').textContent = msg
+    bootstrap.Toast.getOrCreateInstance(el, { delay: 4000 }).show()
+  }
+
+  window.__hue = {
+    bancos:          <%- JSON.stringify(bancos) %>,
+    receitas:        <%- JSON.stringify(receitas) %>,
+    categorias:      <%- JSON.stringify(categorias) %>,
+    formasPagamento: <%- JSON.stringify(formasPagamento) %>
+  }
+
+  document.addEventListener('alpine:init', () => {
+
+    // ── Bancos ──────────────────────────────────────────────────────────────
+    Alpine.data('bancoCrud', () => ({
+      bancos:   window.__hue.bancos,
+      busca:    '',
+      nome:     '',
+      editando: { id: null, nome: '' },
+      excluindo: { id: null, nome: '' },
+
+      get bancosVisiveis() {
+        if (!this.busca.trim()) return this.bancos
+        const q = this.busca.toLowerCase()
+        return this.bancos.filter(b => b.nome.toLowerCase().includes(q))
+      },
+
+      init() {
+        this.$nextTick(() => lucide.createIcons())
+      },
+
+      async criar() {
+        const nome = this.nome.trim()
+        if (!nome) return showToast('warning', 'Informe o nome do banco.')
+        try {
+          const res  = await fetch('/cadastro/api/bancos', {
+            method: 'POST', headers: { 'Content-Type': 'application/json', ...csrfHeader() },
+            body: JSON.stringify({ nome })
+          })
+          const data = await res.json()
+          if (!res.ok) return showToast('danger', data.erro)
+          this.bancos.push(data)
+          this.nome = ''
+          showToast('success', 'Banco salvo com sucesso.')
+          await this.$nextTick()
+          lucide.createIcons()
+        } catch {
+          showToast('danger', 'Erro ao salvar. Tente novamente.')
+        }
+      },
+
+      abrirEditar(banco) {
+        this.editando = { id: banco.id, nome: banco.nome }
+        bootstrap.Modal.getOrCreateInstance(this.$refs.modalEditar).show()
+      },
+
+      async salvarEdicao() {
+        const nome = this.editando.nome.trim()
+        if (!nome) return showToast('warning', 'Informe o nome do banco.')
+        try {
+          const res  = await fetch(`/cadastro/api/bancos/${this.editando.id}`, {
+            method: 'PUT', headers: { 'Content-Type': 'application/json', ...csrfHeader() },
+            body: JSON.stringify({ nome })
+          })
+          const data = await res.json()
+          if (!res.ok) return showToast('danger', data.erro)
+          const idx = this.bancos.findIndex(b => b.id === this.editando.id)
+          if (idx !== -1) this.bancos.splice(idx, 1, { ...this.bancos[idx], nome: data.nome })
+          this.busca = ''
+          bootstrap.Modal.getOrCreateInstance(this.$refs.modalEditar).hide()
+        } catch {
+          showToast('danger', 'Erro ao salvar. Tente novamente.')
+        }
+      },
+
+      abrirExcluir(banco) {
+        this.excluindo = { id: banco.id, nome: banco.nome }
+        bootstrap.Modal.getOrCreateInstance(this.$refs.modalExcluir).show()
+      },
+
+      async confirmarExclusao() {
+        try {
+          const res = await fetch(`/cadastro/api/bancos/${this.excluindo.id}`, { method: 'DELETE', headers: csrfHeader() })
+          if (!res.ok) {
+            const data = await res.json()
+            bootstrap.Modal.getOrCreateInstance(this.$refs.modalExcluir).hide()
+            return showToast('danger', data.erro)
+          }
+          this.bancos = this.bancos.filter(b => b.id !== this.excluindo.id)
+          bootstrap.Modal.getOrCreateInstance(this.$refs.modalExcluir).hide()
+          showToast('success', 'Banco excluído.')
+        } catch {
+          showToast('danger', 'Erro ao excluir. Tente novamente.')
+        }
+      }
+    }))
+
+    // ── Categorias ───────────────────────────────────────────────────────────
+    Alpine.data('categoriaCrud', () => ({
+      categorias: window.__hue.categorias,
+      busca:      '',
+      nome:       '',
+      editando:   { id: null, nome: '' },
+      excluindo:  { id: null, nome: '' },
+
+      get categoriasVisiveis() {
+        if (!this.busca.trim()) return this.categorias
+        const q = this.busca.toLowerCase()
+        return this.categorias.filter(c => c.nome.toLowerCase().includes(q))
+      },
+
+      init() {
+        this.$nextTick(() => lucide.createIcons())
+      },
+
+      async criar() {
+        const nome = this.nome.trim()
+        if (!nome) return showToast('warning', 'Informe o nome da categoria.')
+        try {
+          const res  = await fetch('/cadastro/api/categorias', {
+            method: 'POST', headers: { 'Content-Type': 'application/json', ...csrfHeader() },
+            body: JSON.stringify({ nome })
+          })
+          const data = await res.json()
+          if (!res.ok) return showToast('danger', data.erro)
+          this.categorias.push(data)
+          this.categorias.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
+          this.nome = ''
+          showToast('success', 'Categoria salva com sucesso.')
+          await this.$nextTick()
+          lucide.createIcons()
+        } catch {
+          showToast('danger', 'Erro ao salvar. Tente novamente.')
+        }
+      },
+
+      abrirEditar(cat) {
+        this.editando = { id: cat.id, nome: cat.nome }
+        bootstrap.Modal.getOrCreateInstance(this.$refs.modalEditar).show()
+      },
+
+      async salvarEdicao() {
+        const nome = this.editando.nome.trim()
+        if (!nome) return showToast('warning', 'Informe o nome da categoria.')
+        try {
+          const res  = await fetch(`/cadastro/api/categorias/${this.editando.id}`, {
+            method: 'PUT', headers: { 'Content-Type': 'application/json', ...csrfHeader() },
+            body: JSON.stringify({ nome })
+          })
+          const data = await res.json()
+          if (!res.ok) return showToast('danger', data.erro)
+          const idx = this.categorias.findIndex(c => c.id === this.editando.id)
+          if (idx !== -1) this.categorias.splice(idx, 1, { ...this.categorias[idx], nome: data.nome })
+          this.categorias.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
+          this.busca = ''
+          bootstrap.Modal.getOrCreateInstance(this.$refs.modalEditar).hide()
+        } catch {
+          showToast('danger', 'Erro ao salvar. Tente novamente.')
+        }
+      },
+
+      abrirExcluir(cat) {
+        this.excluindo = { id: cat.id, nome: cat.nome }
+        bootstrap.Modal.getOrCreateInstance(this.$refs.modalExcluir).show()
+      },
+
+      async confirmarExclusao() {
+        try {
+          const res = await fetch(`/cadastro/api/categorias/${this.excluindo.id}`, { method: 'DELETE', headers: csrfHeader() })
+          if (!res.ok) {
+            const data = await res.json()
+            bootstrap.Modal.getOrCreateInstance(this.$refs.modalExcluir).hide()
+            return showToast('danger', data.erro)
+          }
+          this.categorias = this.categorias.filter(c => c.id !== this.excluindo.id)
+          bootstrap.Modal.getOrCreateInstance(this.$refs.modalExcluir).hide()
+          showToast('success', 'Categoria excluída.')
+        } catch {
+          showToast('danger', 'Erro ao excluir. Tente novamente.')
+        }
+      }
+    }))
+
+    // ── Receitas ─────────────────────────────────────────────────────────────
+    Alpine.data('receitaCrud', () => ({
+      receitas:   window.__hue.receitas,
+      bancosDisp: window.__hue.bancos,
+      busca:      '',
+      form:       { descricao: '', valor: '', bancoId: '', recorrencia: '', diaReceb: '' },
+      erros:      {},
+      editarErros: {},
+      editando:   { id: null, descricao: '', valor: '', bancoId: '', recorrencia: '', diaReceb: '' },
+      excluindo:  { id: null, descricao: '' },
+
+      get receitasVisiveis() {
+        if (!this.busca.trim()) return this.receitas
+        const q = this.busca.toLowerCase()
+        return this.receitas.filter(r =>
+          r.descricao.toLowerCase().includes(q) ||
+          r.banco.nome.toLowerCase().includes(q)
+        )
+      },
+
+      formatarValor(v) {
+        return Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+      },
+
+      recorrenciaLabel(r) {
+        return { MENSAL: 'Mensal', SEMANAL: 'Semanal', UNICA: 'Única' }[r] || r
+      },
+
+      valorParaFloat(str) {
+        if (typeof str === 'number') return str
+        if (!String(str).includes(',')) return Number(str)
+        return parseFloat(String(str).replace(/\./g, '').replace(',', '.'))
+      },
+
+      init() {
+        this.$nextTick(() => lucide.createIcons())
+      },
+
+      validar(data) {
+        const e = {}
+        if (!String(data.descricao || '').trim())           e.descricao   = 'Informe a descrição.'
+        const v = this.valorParaFloat(data.valor)
+        if (isNaN(v) || v <= 0)                             e.valor       = 'Informe um valor maior que zero.'
+        if (!data.bancoId || isNaN(parseInt(data.bancoId))) e.bancoId     = 'Selecione um banco.'
+        if (!data.recorrencia)                              e.recorrencia = 'Selecione a recorrência.'
+        const d = parseInt(data.diaReceb)
+        if (isNaN(d) || d < 1 || d > 31)                   e.diaReceb    = 'Informe um dia entre 1 e 31.'
+        return e
+      },
+
+      async criar() {
+        this.erros = this.validar(this.form)
+        if (Object.keys(this.erros).length > 0) {
+          return showToast('warning', 'Preencha todos os campos corretamente antes de salvar.')
+        }
+        const descricao   = this.form.descricao.trim()
+        const valor       = this.valorParaFloat(this.form.valor)
+        const bancoId     = parseInt(this.form.bancoId)
+        const recorrencia = this.form.recorrencia
+        const diaReceb    = parseInt(this.form.diaReceb)
+
+        try {
+          const res  = await fetch('/cadastro/api/receitas', {
+            method: 'POST', headers: { 'Content-Type': 'application/json', ...csrfHeader() },
+            body: JSON.stringify({ descricao, valor, bancoId, recorrencia, diaReceb })
+          })
+          const data = await res.json()
+          if (!res.ok) return showToast('danger', data.erro)
+          this.receitas.push(data)
+          this.form  = { descricao: '', valor: '', bancoId: '', recorrencia: '', diaReceb: '' }
+          this.erros = {}
+          showToast('success', 'Receita salva com sucesso.')
+          await this.$nextTick()
+          lucide.createIcons()
+        } catch {
+          showToast('danger', 'Erro ao salvar. Tente novamente.')
+        }
+      },
+
+      abrirEditar(receita) {
+        this.editarErros = {}
+        this.editando = {
+          id:          receita.id,
+          descricao:   receita.descricao,
+          valor:       this.formatarValor(receita.valor),
+          bancoId:     String(receita.bancoId),
+          recorrencia: receita.recorrencia,
+          diaReceb:    receita.diaReceb
+        }
+        bootstrap.Modal.getOrCreateInstance(this.$refs.modalEditar).show()
+      },
+
+      async salvarEdicao() {
+        this.editarErros = this.validar(this.editando)
+        if (Object.keys(this.editarErros).length > 0) {
+          return showToast('warning', 'Preencha todos os campos corretamente antes de salvar.')
+        }
+        const descricao   = this.editando.descricao.trim()
+        const valor       = this.valorParaFloat(this.editando.valor)
+        const bancoId     = parseInt(this.editando.bancoId)
+        const recorrencia = this.editando.recorrencia
+        const diaReceb    = parseInt(this.editando.diaReceb)
+
+        try {
+          const res  = await fetch(`/cadastro/api/receitas/${this.editando.id}`, {
+            method: 'PUT', headers: { 'Content-Type': 'application/json', ...csrfHeader() },
+            body: JSON.stringify({ descricao, valor, bancoId, recorrencia, diaReceb })
+          })
+          const data = await res.json()
+          if (!res.ok) return showToast('danger', data.erro)
+          const idx = this.receitas.findIndex(r => r.id === this.editando.id)
+          if (idx !== -1) this.receitas.splice(idx, 1, data)
+          this.busca = ''
+          bootstrap.Modal.getOrCreateInstance(this.$refs.modalEditar).hide()
+        } catch {
+          showToast('danger', 'Erro ao salvar. Tente novamente.')
+        }
+      },
+
+      abrirExcluir(receita) {
+        this.excluindo = { id: receita.id, descricao: receita.descricao }
+        bootstrap.Modal.getOrCreateInstance(this.$refs.modalExcluir).show()
+      },
+
+      async confirmarExclusao() {
+        try {
+          const res = await fetch(`/cadastro/api/receitas/${this.excluindo.id}`, { method: 'DELETE', headers: csrfHeader() })
+          if (!res.ok) {
+            const data = await res.json()
+            bootstrap.Modal.getOrCreateInstance(this.$refs.modalExcluir).hide()
+            return showToast('danger', data.erro)
+          }
+          this.receitas = this.receitas.filter(r => r.id !== this.excluindo.id)
+          bootstrap.Modal.getOrCreateInstance(this.$refs.modalExcluir).hide()
+          showToast('success', 'Receita excluída.')
+        } catch {
+          showToast('danger', 'Erro ao excluir. Tente novamente.')
+        }
+      }
+    }))
+
+    // ── Formas de Pagamento ──────────────────────────────────────────────────
+    Alpine.data('formaPagamentoCrud', () => ({
+      formas:    window.__hue.formasPagamento,
+      busca:     '',
+      nome:      '',
+      editando:  { id: null, nome: '' },
+      excluindo: { id: null, nome: '' },
+
+      get formasVisiveis() {
+        if (!this.busca.trim()) return this.formas
+        const q = this.busca.toLowerCase()
+        return this.formas.filter(fp => fp.nome.toLowerCase().includes(q))
+      },
+
+      init() {
+        this.$nextTick(() => lucide.createIcons())
+      },
+
+      async criar() {
+        const nome = this.nome.trim()
+        if (!nome) return showToast('warning', 'Informe o nome da forma de pagamento.')
+        try {
+          const res  = await fetch('/cadastro/api/formas-pagamento', {
+            method: 'POST', headers: { 'Content-Type': 'application/json', ...csrfHeader() },
+            body: JSON.stringify({ nome })
+          })
+          const data = await res.json()
+          if (!res.ok) return showToast('danger', data.erro)
+          this.formas.push(data)
+          this.nome = ''
+          showToast('success', 'Forma de pagamento salva com sucesso.')
+          await this.$nextTick()
+          lucide.createIcons()
+        } catch {
+          showToast('danger', 'Erro ao salvar. Tente novamente.')
+        }
+      },
+
+      abrirEditar(fp) {
+        this.editando = { id: fp.id, nome: fp.nome }
+        bootstrap.Modal.getOrCreateInstance(this.$refs.modalEditar).show()
+      },
+
+      async salvarEdicao() {
+        const nome = this.editando.nome.trim()
+        if (!nome) return showToast('warning', 'Informe o nome da forma de pagamento.')
+        try {
+          const res  = await fetch(`/cadastro/api/formas-pagamento/${this.editando.id}`, {
+            method: 'PUT', headers: { 'Content-Type': 'application/json', ...csrfHeader() },
+            body: JSON.stringify({ nome })
+          })
+          const data = await res.json()
+          if (!res.ok) return showToast('danger', data.erro)
+          const idx = this.formas.findIndex(fp => fp.id === this.editando.id)
+          if (idx !== -1) this.formas.splice(idx, 1, { ...this.formas[idx], nome: data.nome })
+          this.busca = ''
+          bootstrap.Modal.getOrCreateInstance(this.$refs.modalEditar).hide()
+        } catch {
+          showToast('danger', 'Erro ao salvar. Tente novamente.')
+        }
+      },
+
+      abrirExcluir(fp) {
+        this.excluindo = { id: fp.id, nome: fp.nome }
+        bootstrap.Modal.getOrCreateInstance(this.$refs.modalExcluir).show()
+      },
+
+      async confirmarExclusao() {
+        try {
+          const res = await fetch(`/cadastro/api/formas-pagamento/${this.excluindo.id}`, { method: 'DELETE', headers: csrfHeader() })
+          if (!res.ok) {
+            const data = await res.json()
+            bootstrap.Modal.getOrCreateInstance(this.$refs.modalExcluir).hide()
+            return showToast('danger', data.erro)
+          }
+          this.formas = this.formas.filter(fp => fp.id !== this.excluindo.id)
+          bootstrap.Modal.getOrCreateInstance(this.$refs.modalExcluir).hide()
+          showToast('success', 'Forma de pagamento excluída.')
+        } catch {
+          showToast('danger', 'Erro ao excluir. Tente novamente.')
+        }
+      }
+    }))
+
+    Alpine.data('cartaoCrud', () => ({
+      cartoes:      <%- JSON.stringify(cartoes) %>,
+      nome:         '',
+      limite:       '',
+      diaVencimento: '',
+      bancoId:      '',
+      excluindo:    { id: null, nome: '' },
+
+      fmtBRL(v) {
+        return Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+      },
+
+      async criar() {
+        try {
+          const res = await fetch('/cadastro/api/cartoes', {
+            method:  'POST',
+            headers: { ...csrfHeader(), 'Content-Type': 'application/json' },
+            body:    JSON.stringify({
+              nome:          this.nome,
+              limite:        this.limite.replace(',', '.'),
+              diaVencimento: this.diaVencimento,
+              bancoId:       this.bancoId || null
+            })
+          })
+          const data = await res.json()
+          if (!res.ok) return showToast('danger', data.erro || 'Erro ao criar cartão.')
+          this.cartoes.push(data)
+          this.nome = ''
+          this.limite = ''
+          this.diaVencimento = ''
+          this.bancoId = ''
+          showToast('success', 'Cartão criado.')
+        } catch {
+          showToast('danger', 'Erro ao criar cartão.')
+        }
+      },
+
+      abrirExcluir(c) {
+        this.excluindo = { id: c.id, nome: c.nome }
+        bootstrap.Modal.getOrCreateInstance(this.$refs.modalExcluir).show()
+      },
+
+      async confirmarExclusao() {
+        try {
+          const res = await fetch(`/cadastro/api/cartoes/${this.excluindo.id}`, {
+            method:  'DELETE',
+            headers: csrfHeader()
+          })
+          if (!res.ok) {
+            const data = await res.json()
+            bootstrap.Modal.getOrCreateInstance(this.$refs.modalExcluir).hide()
+            return showToast('danger', data.erro)
+          }
+          this.cartoes = this.cartoes.filter(c => c.id !== this.excluindo.id)
+          bootstrap.Modal.getOrCreateInstance(this.$refs.modalExcluir).hide()
+          showToast('success', 'Cartão excluído.')
+        } catch {
+          showToast('danger', 'Erro ao excluir.')
+        }
+      }
+    }))
+
+  })
+</script>

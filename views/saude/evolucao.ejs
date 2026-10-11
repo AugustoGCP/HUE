@@ -1,0 +1,449 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<div class="container-fluid">
+  <div class="row">
+    <%- include('../partials/sidebar') %>
+
+    <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4" x-data="saudeEvolucao()">
+
+      <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Evolução Corporal</h1>
+        <div class="btn-toolbar mb-2 mb-md-0 gap-2">
+          <button class="btn btn-sm btn-outline-secondary" @click="abrirMeta()">
+            <i data-lucide="target" style="width:14px;"></i> Meta
+          </button>
+          <button class="btn btn-sm btn-outline-secondary" @click="abrirNovaMedida()">
+            <i data-lucide="plus" style="width:14px;"></i> Medida
+          </button>
+        </div>
+      </div>
+
+      <!-- ── Meta ativa ─────────────────────────────────────────────────────── -->
+      <template x-if="meta">
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="fw-semibold">Meta Ativa</span>
+              <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-outline-secondary" @click="abrirMeta()">
+                  <i data-lucide="edit-2" style="width:14px;"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-danger" @click="removerMeta(meta.id)">
+                  <i data-lucide="trash-2" style="width:14px;"></i>
+                </button>
+              </div>
+            </div>
+            <div class="row g-3 text-center">
+              <div class="col-6 col-lg-3">
+                <div class="text-muted small">Peso alvo</div>
+                <div class="fw-bold" x-text="meta.pesoAlvo != null ? meta.pesoAlvo + ' kg' : '—'"></div>
+              </div>
+              <div class="col-6 col-lg-3">
+                <div class="text-muted small">Gordura alvo</div>
+                <div class="fw-bold" x-text="meta.gorduraAlvo != null ? meta.gorduraAlvo + '%' : '—'"></div>
+              </div>
+              <div class="col-6 col-lg-3">
+                <div class="text-muted small">Massa Magra alvo</div>
+                <div class="fw-bold" x-text="meta.massaMagraAlvo != null ? meta.massaMagraAlvo + ' kg' : '—'"></div>
+              </div>
+              <div class="col-6 col-lg-3">
+                <div class="text-muted small">Calorias/dia</div>
+                <div class="fw-bold" x-text="meta.caloriasAlvo != null ? meta.caloriasAlvo + ' kcal' : '—'"></div>
+              </div>
+            </div>
+            <template x-if="meta.descricao">
+              <div class="text-muted small mt-2 fst-italic" x-text="meta.descricao"></div>
+            </template>
+          </div>
+        </div>
+      </template>
+
+      <template x-if="!meta">
+        <div class="alert alert-info mb-4">
+          Nenhuma meta ativa. <button class="btn btn-sm btn-outline-primary ms-2" @click="abrirMeta()">Criar meta</button>
+        </div>
+      </template>
+
+      <!-- ── Gráfico ─────────────────────────────────────────────────────────── -->
+      <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-transparent fw-semibold">Composição Corporal</div>
+        <div class="card-body">
+          <template x-if="medidas.length < 2">
+            <div class="text-center text-muted py-4">Registre pelo menos 2 medidas para ver o gráfico.</div>
+          </template>
+          <canvas id="chartEvolucao" x-show="medidas.length >= 2" height="100"></canvas>
+        </div>
+      </div>
+
+      <!-- ── Tabela de medidas ───────────────────────────────────────────────── -->
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-transparent fw-semibold">Histórico de Medidas</div>
+        <div class="card-body p-0">
+          <template x-if="medidas.length === 0">
+            <div class="text-center text-muted py-4">Nenhuma medida registrada.</div>
+          </template>
+          <div class="table-responsive" x-show="medidas.length > 0">
+            <table class="table table-hover table-sm align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th class="ps-3">Data</th>
+                  <th>Peso</th>
+                  <th>Altura</th>
+                  <th>IMC</th>
+                  <th>% Gord.</th>
+                  <th>Massa Magra</th>
+                  <th>Cintura</th>
+                  <th>Pescoço</th>
+                  <th>Peito</th>
+                  <th>Coxa</th>
+                  <th>Braço R.</th>
+                  <th>Braço C.</th>
+                  <th>Obs.</th>
+                  <th class="text-center pe-3">Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="m in medidas" :key="m.id">
+                  <tr>
+                    <td class="ps-3" x-text="m.data.slice(0,10)"></td>
+                    <td x-text="m.peso + ' kg'"></td>
+                    <td x-text="m.altura != null ? m.altura + ' cm' : '—'"></td>
+                    <td>
+                      <template x-if="m.imc != null">
+                        <span>
+                          <span x-text="m.imc"></span>
+                          <span class="badge ms-1 small"
+                            :class="{
+                              'bg-info text-dark':    m.imc < 18.5,
+                              'bg-success':           m.imc >= 18.5 && m.imc < 25,
+                              'bg-warning text-dark': m.imc >= 25   && m.imc < 30,
+                              'bg-danger':            m.imc >= 30
+                            }"
+                            x-text="m.labelIMC"></span>
+                        </span>
+                      </template>
+                      <template x-if="m.imc == null"><span>—</span></template>
+                    </td>
+                    <td>
+                      <template x-if="m.gordura != null">
+                        <span x-text="m.gordura + '%'"></span>
+                      </template>
+                      <template x-if="m.gordura == null && m.gorduraNavy != null">
+                        <span class="text-muted" :title="'Estimativa fórmula Navy'" x-text="'~' + m.gorduraNavy + '%'"></span>
+                      </template>
+                      <template x-if="m.gordura == null && m.gorduraNavy == null"><span>—</span></template>
+                    </td>
+                    <td x-text="m.massaMagra != null ? m.massaMagra + ' kg' : '—'"></td>
+                    <td x-text="m.cintura        != null ? m.cintura        + ' cm' : '—'"></td>
+                    <td x-text="m.pescoco        != null ? m.pescoco        + ' cm' : '—'"></td>
+                    <td x-text="m.peito          != null ? m.peito          + ' cm' : '—'"></td>
+                    <td x-text="m.coxa           != null ? m.coxa           + ' cm' : '—'"></td>
+                    <td x-text="m.bracoRelaxado  != null ? m.bracoRelaxado  + ' cm' : '—'"></td>
+                    <td x-text="m.bracoContraido != null ? m.bracoContraido + ' cm' : '—'"></td>
+                    <td class="text-muted small" x-text="m.observacao || '—'"></td>
+                    <td class="text-center pe-3">
+                      <div class="d-flex gap-1 justify-content-center">
+                        <button class="btn btn-sm btn-outline-secondary" @click="editarMedida(m)">
+                          <i data-lucide="edit-2" style="width:14px;"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" @click="removerMedida(m.id)">
+                          <i data-lucide="trash-2" style="width:14px;"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════════════════════
+           Modal: Medida Corporal
+      ════════════════════════════════════════════════════════════════════════ -->
+      <div class="modal fade" id="modalMedida" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" x-text="formMed.id ? 'Editar Medida' : 'Nova Medida'"></h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+              <div class="row g-3">
+                <div class="col-md-4">
+                  <label class="form-label">Data</label>
+                  <input type="date" x-model="formMed.data" class="form-control">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Peso (kg) <span class="text-danger">*</span></label>
+                  <input type="text" inputmode="decimal" x-model="formMed.peso" class="form-control" placeholder="75,0">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Altura (cm)</label>
+                  <input type="text" inputmode="decimal" x-model="formMed.altura" class="form-control" placeholder="175">
+                </div>
+
+                <div class="col-12"><hr class="my-1"><p class="text-muted small mb-0">Composição corporal</p></div>
+                <div class="col-md-4">
+                  <label class="form-label">% Gordura</label>
+                  <input type="text" inputmode="decimal" x-model="formMed.gordura" class="form-control" placeholder="20,0">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Cintura (cm)</label>
+                  <input type="text" inputmode="decimal" x-model="formMed.cintura" class="form-control" placeholder="80">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Pescoço (cm)</label>
+                  <input type="text" inputmode="decimal" x-model="formMed.pescoco" class="form-control" placeholder="37">
+                </div>
+
+                <div class="col-12"><p class="text-muted small mb-0">Circunferências</p></div>
+                <div class="col-md-4">
+                  <label class="form-label">Peito (cm)</label>
+                  <input type="text" inputmode="decimal" x-model="formMed.peito" class="form-control" placeholder="100">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Coxa (cm)</label>
+                  <input type="text" inputmode="decimal" x-model="formMed.coxa" class="form-control" placeholder="55">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Braço relaxado (cm)</label>
+                  <input type="text" inputmode="decimal" x-model="formMed.bracoRelaxado" class="form-control" placeholder="35">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Braço contraído (cm)</label>
+                  <input type="text" inputmode="decimal" x-model="formMed.bracoContraido" class="form-control" placeholder="38">
+                </div>
+
+                <div class="col-12">
+                  <label class="form-label">Observação</label>
+                  <input type="text" x-model="formMed.observacao" class="form-control">
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+              <button type="button" class="btn btn-primary" @click="salvarMedida()">Salvar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════════════════════════════════════════════════════════════════════
+           Modal: Meta de Saúde
+      ════════════════════════════════════════════════════════════════════════ -->
+      <div class="modal fade" id="modalMeta" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" x-text="formMeta.id ? 'Editar Meta' : 'Nova Meta'"></h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+              <div class="row g-3">
+                <div class="col-12">
+                  <label class="form-label">Descrição</label>
+                  <input type="text" x-model="formMeta.descricao" class="form-control" placeholder="Ex: Definição muscular 2026">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Peso alvo (kg)</label>
+                  <input type="text" inputmode="decimal" x-model="formMeta.pesoAlvo" class="form-control" placeholder="70">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">% Gordura alvo</label>
+                  <input type="text" inputmode="decimal" x-model="formMeta.gorduraAlvo" class="form-control" placeholder="15">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Massa Magra alvo (kg)</label>
+                  <input type="text" inputmode="decimal" x-model="formMeta.massaMagraAlvo" class="form-control" placeholder="60">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Calorias/dia alvo (kcal)</label>
+                  <input type="number" min="0" x-model="formMeta.caloriasAlvo" class="form-control" placeholder="2000">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Data início <span class="text-danger">*</span></label>
+                  <input type="date" x-model="formMeta.dataInicio" class="form-control">
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Data alvo</label>
+                  <input type="date" x-model="formMeta.dataAlvo" class="form-control">
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+              <button type="button" class="btn btn-primary" @click="salvarMeta()">Salvar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toast -->
+      <div class="position-fixed bottom-0 end-0 p-3" style="z-index:1100">
+        <div id="toastEvolucao" class="toast align-items-center text-white border-0" :class="toastClasse" role="alert">
+          <div class="d-flex">
+            <div class="toast-body" x-text="toastMsg"></div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<%- include('../partials/scripts') %>
+<script>
+const _csrf = document.querySelector('meta[name="csrf-token"]').content
+
+window.__hueEvolucao = {
+  medidas: <%- JSON.stringify(medidas) %>,
+  meta:    <%- JSON.stringify(meta) %>
+}
+
+function saudeEvolucao() {
+  return {
+    medidas: window.__hueEvolucao.medidas,
+    meta:    window.__hueEvolucao.meta,
+    toastMsg: '', toastClasse: 'bg-success',
+
+    init() { this.$nextTick(() => lucide.createIcons()) },
+    formMed:  { id: null, data: new Date().toISOString().slice(0,10), peso: '', altura: '', gordura: '', cintura: '', pescoco: '', peito: '', coxa: '', bracoRelaxado: '', bracoContraido: '', observacao: '' },
+    formMeta: { id: null, descricao: '', pesoAlvo: '', gorduraAlvo: '', massaMagraAlvo: '', caloriasAlvo: '', dataInicio: new Date().toISOString().slice(0,10), dataAlvo: '' },
+
+    // ── Medidas ────────────────────────────────────────────────────────
+    abrirNovaMedida() {
+      this.formMed = { id: null, data: new Date().toISOString().slice(0,10), peso: '', altura: '', gordura: '', cintura: '', pescoco: '', peito: '', coxa: '', bracoRelaxado: '', bracoContraido: '', observacao: '' }
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('modalMedida')).show()
+    },
+
+    editarMedida(m) {
+      this.formMed = {
+        id: m.id, data: m.data.slice(0,10),
+        peso: m.peso, altura: m.altura ?? '', gordura: m.gordura ?? '',
+        cintura: m.cintura ?? '', pescoco: m.pescoco ?? '', peito: m.peito ?? '',
+        coxa: m.coxa ?? '', bracoRelaxado: m.bracoRelaxado ?? '', bracoContraido: m.bracoContraido ?? '',
+        observacao: m.observacao ?? ''
+      }
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('modalMedida')).show()
+    },
+
+    async salvarMedida() {
+      const isEdit = !!this.formMed.id
+      const url    = isEdit ? '/saude/api/medidas/' + this.formMed.id : '/saude/api/medidas'
+      try {
+        const res = await fetch(url, {
+          method: isEdit ? 'PUT' : 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': _csrf },
+          body: JSON.stringify({ _csrf, ...this.formMed })
+        })
+        const data = await res.json()
+        if (!res.ok) { this.toast(data.erro || 'Erro.', 'danger'); return }
+        this.toast(isEdit ? 'Medida atualizada.' : 'Medida registrada.')
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalMedida')).hide()
+        await this.recarregarMedidas()
+      } catch (e) { this.toast('Erro de conexão.', 'danger') }
+    },
+
+    async removerMedida(id) {
+      if (!confirm('Remover medida?')) return
+      try {
+        const res = await fetch('/saude/api/medidas/' + id, { method: 'DELETE', headers: { 'X-CSRF-Token': _csrf } })
+        if (!res.ok) { const d = await res.json(); this.toast(d.erro || 'Erro.', 'danger'); return }
+        this.toast('Medida removida.')
+        await this.recarregarMedidas()
+      } catch (e) { this.toast('Erro de conexão.', 'danger') }
+    },
+
+    async recarregarMedidas() {
+      try {
+        const res = await fetch('/saude/api/medidas')
+        if (res.ok) {
+          this.medidas = await res.json()
+          this.$nextTick(() => { renderChart(this.medidas); lucide.createIcons() })
+        }
+      } catch (e) {}
+    },
+
+    // ── Metas ──────────────────────────────────────────────────────────
+    abrirMeta() {
+      if (this.meta) {
+        this.formMeta = {
+          id: this.meta.id, descricao: this.meta.descricao ?? '',
+          pesoAlvo: this.meta.pesoAlvo ?? '', gorduraAlvo: this.meta.gorduraAlvo ?? '',
+          massaMagraAlvo: this.meta.massaMagraAlvo ?? '', caloriasAlvo: this.meta.caloriasAlvo ?? '',
+          dataInicio: this.meta.dataInicio.slice(0,10),
+          dataAlvo: this.meta.dataAlvo ? this.meta.dataAlvo.slice(0,10) : ''
+        }
+      } else {
+        this.formMeta = { id: null, descricao: '', pesoAlvo: '', gorduraAlvo: '', massaMagraAlvo: '', caloriasAlvo: '', dataInicio: new Date().toISOString().slice(0,10), dataAlvo: '' }
+      }
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('modalMeta')).show()
+    },
+
+    async salvarMeta() {
+      const isEdit = !!this.formMeta.id
+      const url    = isEdit ? '/saude/api/metas/' + this.formMeta.id : '/saude/api/metas'
+      try {
+        const res = await fetch(url, {
+          method: isEdit ? 'PUT' : 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': _csrf },
+          body: JSON.stringify({ _csrf, ...this.formMeta })
+        })
+        const data = await res.json()
+        if (!res.ok) { this.toast(data.erro || 'Erro.', 'danger'); return }
+        this.meta = data
+        this.toast(isEdit ? 'Meta atualizada.' : 'Meta criada.')
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalMeta')).hide()
+        this.$nextTick(() => lucide.createIcons())
+      } catch (e) { this.toast('Erro de conexão.', 'danger') }
+    },
+
+    async removerMeta(id) {
+      if (!confirm('Remover meta?')) return
+      try {
+        const res = await fetch('/saude/api/metas/' + id, { method: 'DELETE', headers: { 'X-CSRF-Token': _csrf } })
+        if (!res.ok) { const d = await res.json(); this.toast(d.erro || 'Erro.', 'danger'); return }
+        this.meta = null
+        this.toast('Meta removida.')
+      } catch (e) { this.toast('Erro de conexão.', 'danger') }
+    },
+
+    toast(msg, tipo = 'success') {
+      this.toastMsg    = msg
+      this.toastClasse = tipo === 'danger' ? 'bg-danger' : 'bg-success'
+      const el = document.getElementById('toastEvolucao')
+      bootstrap.Toast.getOrCreateInstance(el, { delay: 3500 }).show()
+    }
+  }
+}
+
+function renderChart(medidas) {
+  if (medidas.length < 2) return
+  const labels = medidas.map(m => m.data.slice(0,10))
+  const pesos  = medidas.map(m => m.peso)
+  const massas = medidas.map(m => m.massaMagra)
+  const canvas = document.getElementById('chartEvolucao')
+  if (!canvas) return
+  if (canvas._chart) canvas._chart.destroy()
+  const ctx = canvas.getContext('2d')
+  canvas._chart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Peso (kg)',        data: pesos,  borderColor: '#0d6efd', fill: false, tension: 0.3 },
+        { label: 'Massa Magra (kg)', data: massas, borderColor: '#198754', fill: false, tension: 0.3 }
+      ]
+    },
+    options: { responsive: true, scales: { y: { beginAtZero: false } } }
+  })
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderChart(window.__hueEvolucao.medidas)
+})
+</script>

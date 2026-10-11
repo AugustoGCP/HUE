@@ -1,0 +1,19 @@
+node_modules
+# Keep environment variables out of version control
+.env
+.env.homolog
+
+CLAUDE.md
+history_conversation.md
+
+/generated/prisma
+
+# WhatsApp (whatsapp-web.js) — sessão/auth e cache do Puppeteer, nunca versionar
+.wwebjs_auth
+.wwebjs_cache
+
+# Testes
+test-results
+playwright-report
+coverage
+tests/e2e/auth.json

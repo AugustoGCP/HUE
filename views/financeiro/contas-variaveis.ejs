@@ -1,0 +1,720 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<%
+  const fmtBRL  = v => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+  const fmtData = d => new Date(d).toLocaleDateString('pt-BR', { timeZone: 'UTC' })
+%>
+
+<div class="container-fluid">
+  <div class="row">
+    <%- include('../partials/sidebar') %>
+
+    <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+      <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Contas Variáveis</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+          <div class="btn-group me-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#modalNovaContaVariavel">
+              Novo Gasto
+            </button>
+          </div>
+          <div class="btn-group me-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary">Compartilhar</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary">Exportar</button>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle"
+                    data-bs-toggle="dropdown" aria-expanded="false" id="btnFiltroMes">
+              <span data-feather="calendar" class="align-text-bottom"></span>
+              <span id="labelFiltroMes">Este mês</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end" id="menuFiltroMes"></ul>
+          </div>
+          <input type="hidden" id="filtroMes">
+        </div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="card border-0 shadow-sm">
+            <div class="card-body">
+              <div class="d-flex align-items-center">
+                <div class="flex-shrink-0 bg-danger bg-opacity-10 p-3 rounded">
+                  <i data-lucide="trending-down" class="text-danger"></i>
+                </div>
+                <div class="flex-grow-1 ms-3">
+                  <h6 class="card-subtitle mb-1 text-muted small">Total do Mês</h6>
+                  <h4 class="card-title mb-0 text-danger" id="kpiTotalMes"><%= fmtBRL(kpis.totalMes) %></h4>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="card border-0 shadow-sm">
+            <div class="card-body">
+              <div class="d-flex align-items-center">
+                <div class="flex-shrink-0 bg-warning bg-opacity-10 p-3 rounded">
+                  <i data-lucide="calendar" class="text-warning"></i>
+                </div>
+                <div class="flex-grow-1 ms-3">
+                  <h6 class="card-subtitle mb-1 text-muted small">Média Diária</h6>
+                  <h4 class="card-title mb-0 text-warning" id="kpiMediaDiaria"><%= fmtBRL(kpis.mediaDiaria) %></h4>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="card border-0 shadow-sm">
+            <div class="card-body">
+              <div class="d-flex align-items-center">
+                <div class="flex-shrink-0 bg-primary bg-opacity-10 p-3 rounded">
+                  <i data-lucide="layers" class="text-primary"></i>
+                </div>
+                <div class="flex-grow-1 ms-3">
+                  <h6 class="card-subtitle mb-1 text-muted small">Lançamentos no Mês</h6>
+                  <h4 class="card-title mb-0 text-primary" id="kpiLancamentos"><%= kpis.lancamentos %></h4>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+          <div class="card border-0 shadow-sm">
+            <div class="card-body">
+              <div class="d-flex align-items-center">
+                <div class="flex-shrink-0 bg-info bg-opacity-10 p-3 rounded">
+                  <i data-lucide="tag" class="text-info"></i>
+                </div>
+                <div class="flex-grow-1 ms-3">
+                  <h6 class="card-subtitle mb-1 text-muted small">Maior Categoria</h6>
+                  <h4 class="card-title mb-0 text-info" id="kpiMaiorCat" style="font-size:1rem;"><%= kpis.maiorCat %></h4>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-lg-8">
+          <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-white py-3">
+              <h6 class="m-0 fw-bold text-primary">Gastos Cadastrados</h6>
+            </div>
+            <div class="card-body">
+              <div class="table-responsive">
+                <table id="tableContasVariaveis" class="table table-hover w-100">
+                  <thead>
+                    <tr>
+                      <th>Data</th>
+                      <th>Descrição</th>
+                      <th>Categoria</th>
+                      <th>Banco</th>
+                      <th>Valor</th>
+                      <th>Status</th>
+                      <th class="text-center">Ações</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% contasVariaveis.forEach(cv => { %>
+                    <tr data-id="<%= cv.id %>"
+                        data-descricao="<%= cv.descricao.replace(/"/g, '&quot;') %>"
+                        data-valor-raw="<%= Number(cv.valor).toFixed(2) %>"
+                        data-data-iso="<%= new Date(cv.data).toISOString().slice(0,10) %>"
+                        data-banco-id="<%= cv.bancoId %>"
+                        data-categoria-id="<%= cv.categoriaId || '' %>"
+                        data-categoria-nome="<%= cv.categoria ? cv.categoria.nome.replace(/"/g, '&quot;') : '—' %>"
+                        data-status="<%= cv.status %>">
+                      <td><%= fmtData(cv.data) %></td>
+                      <td><%= cv.descricao %></td>
+                      <td><%= cv.categoria ? cv.categoria.nome : '—' %></td>
+                      <td><%= cv.banco.nome %></td>
+                      <td><%= fmtBRL(cv.valor) %></td>
+                      <td>
+                        <% if (cv.status === 'PAGO') { %>
+                          <span class="badge bg-success">Pago</span>
+                        <% } else if (cv.status === 'VENCIDO') { %>
+                          <span class="badge bg-danger">Vencido</span>
+                        <% } else { %>
+                          <span class="badge bg-warning text-dark">Pendente</span>
+                        <% } %>
+                      </td>
+                      <td>
+                        <div class="btn-toolbar justify-content-center gap-1" role="toolbar">
+                          <% if (cv.status !== 'PAGO') { %>
+                          <button type="button" class="btn btn-sm btn-outline-success btn-dar-baixa" title="Dar Baixa"><i data-lucide="check-circle" style="width:14px;"></i></button>
+                          <% } %>
+                          <button type="button" class="btn btn-sm btn-outline-secondary btn-visualizar" title="Visualizar"><i data-lucide="eye" style="width:14px;"></i></button>
+                          <button type="button" class="btn btn-sm btn-outline-secondary btn-editar" title="Editar"><i data-lucide="edit-2" style="width:14px;"></i></button>
+                          <button type="button" class="btn btn-sm btn-outline-danger btn-excluir" title="Excluir"><i data-lucide="trash-2" style="width:14px;"></i></button>
+                        </div>
+                      </td>
+                    </tr>
+                    <% }) %>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-3">
+              <h6 class="m-0 fw-bold text-primary">Gastos por Categoria (mês)</h6>
+            </div>
+            <div class="card-body" id="catBarras">
+              <% if (kpis.catEntries.length === 0) { %>
+                <p class="text-muted small text-center mb-0">Nenhum gasto no mês atual.</p>
+              <% } else { %>
+                <% kpis.catEntries.forEach(([nome, val]) => { %>
+                  <% const pct = kpis.totalMes > 0 ? Math.round((val / kpis.totalMes) * 100) : 0 %>
+                  <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <span class="small fw-bold"><%= nome %></span>
+                      <span class="small text-muted"><%= fmtBRL(val) %></span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                      <div class="progress-bar bg-danger" role="progressbar" style="width: <%= pct %>%"></div>
+                    </div>
+                  </div>
+                <% }) %>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1100">
+  <div id="toastMsg" class="toast text-white border-0" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="d-flex">
+      <div class="toast-body fw-semibold"></div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Novo Gasto -->
+<div class="modal fade" id="modalNovaContaVariavel" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header border-bottom-0">
+        <h5 class="modal-title">Novo Gasto</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="formNovaContaVariavel" novalidate>
+          <div class="mb-3">
+            <label class="form-label small fw-bold text-muted">Descrição</label>
+            <input type="text" id="cvNovaDescricao" class="form-control shadow-sm" maxlength="200" required>
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label small fw-bold text-muted">Categoria</label>
+              <select class="form-select shadow-sm" id="cvNovaCategoria">
+                <option value="">Sem categoria</option>
+                <% categorias.forEach(c => { %>
+                  <option value="<%= c.id %>"><%= c.nome %></option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label small fw-bold text-muted">Banco</label>
+              <select class="form-select shadow-sm" id="cvNovaBanco" required>
+                <option value="">Selecione...</option>
+                <% bancos.forEach(b => { %>
+                  <option value="<%= b.id %>"><%= b.nome %></option>
+                <% }) %>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label small fw-bold text-muted">Valor</label>
+              <div class="input-group shadow-sm">
+                <span class="input-group-text">R$</span>
+                <input type="text" id="cvNovaValor" class="form-control" inputmode="decimal" placeholder="0,00" required>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label small fw-bold text-muted">Data</label>
+              <input type="date" id="cvNovaData" class="form-control shadow-sm" required>
+            </div>
+          </div>
+          <div class="alert alert-info py-2 small mb-0">
+            <i data-lucide="info" style="width:14px;" class="me-1"></i>
+            O valor será debitado do banco ao dar baixa.
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer border-top-0">
+        <button type="button" class="btn btn-outline-secondary btn-sm px-4" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" form="formNovaContaVariavel" class="btn btn-primary btn-sm px-4 shadow-sm">Salvar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Visualizar -->
+<div class="modal fade" id="modalVisualizarContaVariavel" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header border-bottom-0">
+        <h5 class="modal-title">Detalhes do Gasto</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-6">
+            <p class="small fw-bold text-muted mb-1">Data</p>
+            <p class="mb-0" id="cvViewData"></p>
+          </div>
+          <div class="col-6">
+            <p class="small fw-bold text-muted mb-1">Status</p>
+            <p class="mb-0" id="cvViewStatus"></p>
+          </div>
+          <div class="col-12">
+            <p class="small fw-bold text-muted mb-1">Descrição</p>
+            <p class="mb-0" id="cvViewDescricao"></p>
+          </div>
+          <div class="col-6">
+            <p class="small fw-bold text-muted mb-1">Categoria</p>
+            <p class="mb-0" id="cvViewCategoria"></p>
+          </div>
+          <div class="col-6">
+            <p class="small fw-bold text-muted mb-1">Banco</p>
+            <p class="mb-0" id="cvViewBanco"></p>
+          </div>
+          <div class="col-6">
+            <p class="small fw-bold text-muted mb-1">Valor</p>
+            <p class="mb-0 fw-bold text-danger" id="cvViewValor"></p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer border-top-0">
+        <button type="button" class="btn btn-outline-secondary btn-sm px-4" data-bs-dismiss="modal">Fechar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Editar -->
+<div class="modal fade" id="modalEditarContaVariavel" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header border-bottom-0">
+        <h5 class="modal-title">Editar Gasto</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="formEditarContaVariavel" novalidate>
+          <input type="hidden" id="cvEditId">
+          <div class="mb-3">
+            <label class="form-label small fw-bold text-muted">Descrição</label>
+            <input type="text" id="cvEditDescricao" class="form-control shadow-sm" maxlength="200" required>
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label small fw-bold text-muted">Categoria</label>
+              <select class="form-select shadow-sm" id="cvEditCategoria">
+                <option value="">Sem categoria</option>
+                <% categorias.forEach(c => { %>
+                  <option value="<%= c.id %>"><%= c.nome %></option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label small fw-bold text-muted">Banco</label>
+              <select class="form-select shadow-sm" id="cvEditBanco" required>
+                <option value="">Selecione...</option>
+                <% bancos.forEach(b => { %>
+                  <option value="<%= b.id %>"><%= b.nome %></option>
+                <% }) %>
+              </select>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label small fw-bold text-muted">Valor</label>
+              <div class="input-group shadow-sm">
+                <span class="input-group-text">R$</span>
+                <input type="text" id="cvEditValor" class="form-control" inputmode="decimal" placeholder="0,00" required>
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label small fw-bold text-muted">Data</label>
+              <input type="date" id="cvEditData" class="form-control shadow-sm" required>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer border-top-0">
+        <button type="button" class="btn btn-outline-secondary btn-sm px-4" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" form="formEditarContaVariavel" class="btn btn-primary btn-sm px-4 shadow-sm">Salvar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Dar Baixa -->
+<div class="modal fade" id="modalDarBaixaContaVariavel" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header border-bottom-0">
+        <h5 class="modal-title">Dar Baixa</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted small mb-3">Gasto: <strong id="cvBaixaDescricao"></strong></p>
+        <input type="hidden" id="cvBaixaId">
+        <label class="form-label small fw-bold text-muted">Forma de Pagamento</label>
+        <select class="form-select shadow-sm" id="cvBaixaFormaPagamento">
+          <option value="">Sem forma de pagamento</option>
+          <% formasPagamento.forEach(fp => { %>
+            <option value="<%= fp.id %>"><%= fp.nome %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="modal-footer border-top-0 justify-content-center">
+        <button type="button" class="btn btn-outline-secondary btn-sm px-4" data-bs-dismiss="modal">Fechar</button>
+        <button type="button" id="btnConfirmarBaixaCV" class="btn btn-success btn-sm px-4">Salvar Baixa</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Excluir -->
+<div class="modal fade" id="modalExcluirContaVariavel" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content border-0 shadow">
+      <div class="modal-header border-bottom-0">
+        <h5 class="modal-title">Excluir Gasto</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body text-center">
+        <p class="mb-1">Confirma a exclusão de:</p>
+        <p class="fw-bold mb-0" id="cvExcluirDescricao"></p>
+        <input type="hidden" id="cvExcluirId">
+      </div>
+      <div class="modal-footer border-top-0 justify-content-center">
+        <button type="button" class="btn btn-outline-secondary btn-sm px-4" data-bs-dismiss="modal">Cancelar</button>
+        <button type="button" id="btnConfirmarExcluirCV" class="btn btn-danger btn-sm px-4">Excluir</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/scripts') %>
+<script src="/js/kpi-contas-variaveis.js"></script>
+
+<script>
+(() => {
+  const csrf = document.querySelector('meta[name="csrf-token"]').content
+
+  function escHtml(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
+  }
+
+  function fmtBRL(v) {
+    return Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+  }
+
+  function fmtData(iso) {
+    const [y, m, d] = iso.slice(0, 10).split('-')
+    return `${d}/${m}/${y}`
+  }
+
+  function badgeHtml(status) {
+    if (status === 'PAGO')    return '<span class="badge bg-success">Pago</span>'
+    if (status === 'VENCIDO') return '<span class="badge bg-danger">Vencido</span>'
+    return '<span class="badge bg-warning text-dark">Pendente</span>'
+  }
+
+  function showToast(msg, tipo = 'success') {
+    const el = document.getElementById('toastMsg')
+    el.querySelector('.toast-body').textContent = msg
+    el.classList.remove('bg-success', 'bg-danger')
+    el.classList.add(tipo === 'success' ? 'bg-success' : 'bg-danger')
+    bootstrap.Toast.getOrCreateInstance(el).show()
+  }
+
+  function buildTr(cv) {
+    const tr = document.createElement('tr')
+    tr.dataset.id          = cv.id
+    tr.dataset.descricao   = cv.descricao
+    tr.dataset.valorRaw    = Number(cv.valor).toFixed(2)
+    tr.dataset.dataIso     = new Date(cv.data).toISOString().slice(0, 10)
+    tr.dataset.bancoId      = cv.bancoId
+    tr.dataset.categoriaId  = cv.categoriaId || ''
+    tr.dataset.categoriaNome = cv.categoria ? cv.categoria.nome : '—'
+    tr.dataset.status       = cv.status
+    const catNome   = cv.categoria ? escHtml(cv.categoria.nome) : '—'
+    const bancoNome = escHtml(cv.banco.nome)
+    const btnBaixa  = cv.status !== 'PAGO'
+      ? `<button type="button" class="btn btn-sm btn-outline-success btn-dar-baixa" title="Dar Baixa"><i data-lucide="check-circle" style="width:14px;"></i></button>`
+      : ''
+    tr.innerHTML = `
+      <td>${fmtData(tr.dataset.dataIso)}</td>
+      <td>${escHtml(cv.descricao)}</td>
+      <td>${catNome}</td>
+      <td>${bancoNome}</td>
+      <td>${fmtBRL(cv.valor)}</td>
+      <td>${badgeHtml(cv.status)}</td>
+      <td>
+        <div class="btn-toolbar justify-content-center gap-1" role="toolbar">
+          ${btnBaixa}
+          <button type="button" class="btn btn-sm btn-outline-secondary btn-visualizar" title="Visualizar"><i data-lucide="eye" style="width:14px;"></i></button>
+          <button type="button" class="btn btn-sm btn-outline-secondary btn-editar" title="Editar"><i data-lucide="edit-2" style="width:14px;"></i></button>
+          <button type="button" class="btn btn-sm btn-outline-danger btn-excluir" title="Excluir"><i data-lucide="trash-2" style="width:14px;"></i></button>
+        </div>
+      </td>`
+    return tr
+  }
+
+  function updateKPIs(dt) {
+    const mes = document.getElementById('filtroMes').value   // 'YYYY-MM'
+    const ref = mes ? new Date(mes + '-15') : new Date()
+
+    const rows = dt.rows().nodes().toArray().map(tr => ({
+      dataIso:       tr.dataset.dataIso,
+      valorRaw:      tr.dataset.valorRaw,
+      categoriaNome: tr.dataset.categoriaNome
+    }))
+    const { totalMes, mediaDiaria, lancamentos, maiorCat, catEntries } = calcularKPIsCV(rows, ref)
+
+    document.getElementById('kpiTotalMes').textContent    = fmtBRL(totalMes)
+    document.getElementById('kpiMediaDiaria').textContent = fmtBRL(mediaDiaria)
+    document.getElementById('kpiLancamentos').textContent = lancamentos
+    document.getElementById('kpiMaiorCat').textContent    = maiorCat
+
+    const barrasEl = document.getElementById('catBarras')
+    if (catEntries.length === 0) {
+      barrasEl.innerHTML = '<p class="text-muted small text-center mb-0">Nenhum gasto no período.</p>'
+    } else {
+      barrasEl.innerHTML = catEntries.map(([nome, val]) => {
+        const pct = totalMes > 0 ? Math.round((val / totalMes) * 100) : 0
+        return `<div class="mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="small fw-bold">${escHtml(nome)}</span>
+            <span class="small text-muted">${fmtBRL(val)}</span>
+          </div>
+          <div class="progress" style="height: 8px;">
+            <div class="progress-bar bg-danger" role="progressbar" style="width: ${pct}%"></div>
+          </div>
+        </div>`
+      }).join('')
+    }
+  }
+
+  // ── Filtro DataTable por mês ────────────────────────────────────────────────
+  $.fn.dataTable.ext.search.push((settings, _data, dataIndex) => {
+    if (settings.nTable.id !== 'tableContasVariaveis') return true
+    const mes = document.getElementById('filtroMes').value
+    if (!mes) return true
+    const tr = settings.aoData[dataIndex].nTr
+    return !!(tr && tr.dataset.dataIso && tr.dataset.dataIso.startsWith(mes))
+  })
+
+  $(document).ready(() => {
+    const dt = $('#tableContasVariaveis').DataTable({ retrieve: true })
+
+    // ── Filtro de mês (dropdown) ───────────────────────────────────────────────
+    function nomeMes(yyyy, mm) {
+      return new Date(yyyy, mm - 1, 1)
+        .toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })
+    }
+
+    function aplicarMes(val) {
+      document.getElementById('filtroMes').value = val
+      const [y, m] = val.split('-').map(Number)
+      document.getElementById('labelFiltroMes').textContent = nomeMes(y, m)
+      document.querySelectorAll('#menuFiltroMes .dropdown-item').forEach(el => {
+        el.classList.toggle('active', el.dataset.mes === val)
+      })
+      dt.draw()
+      updateKPIs(dt)
+    }
+
+    // Popula o menu com os últimos 6 meses + atual + próximos 3
+    const agora = new Date()
+    const menu  = document.getElementById('menuFiltroMes')
+    for (let offset = -6; offset <= 3; offset++) {
+      const d    = new Date(agora.getFullYear(), agora.getMonth() + offset, 1)
+      const yyyy = d.getFullYear()
+      const mm   = String(d.getMonth() + 1).padStart(2, '0')
+      const val  = `${yyyy}-${mm}`
+      const li   = document.createElement('li')
+      li.innerHTML = `<a class="dropdown-item" href="#" data-mes="${val}">${nomeMes(yyyy, d.getMonth() + 1)}</a>`
+      menu.appendChild(li)
+    }
+
+    menu.addEventListener('click', e => {
+      const a = e.target.closest('[data-mes]')
+      if (!a) return
+      e.preventDefault()
+      aplicarMes(a.dataset.mes)
+    })
+
+    // Aplica mês atual como padrão
+    const mesAtual = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, '0')}`
+    aplicarMes(mesAtual)
+    feather.replace()
+
+    // ── Dar Baixa ─────────────────────────────────────────────────────────────
+    $('#tableContasVariaveis tbody').on('click', '.btn-dar-baixa', function () {
+      const tr = this.closest('tr')
+      document.getElementById('cvBaixaId').value               = tr.dataset.id
+      document.getElementById('cvBaixaDescricao').textContent  = tr.dataset.descricao
+      document.getElementById('cvBaixaFormaPagamento').value   = ''
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('modalDarBaixaContaVariavel')).show()
+    })
+
+    document.getElementById('btnConfirmarBaixaCV').addEventListener('click', async () => {
+      const id               = document.getElementById('cvBaixaId').value
+      const formaPagamentoId = document.getElementById('cvBaixaFormaPagamento').value || null
+      try {
+        const r = await fetch(`/financeiro/api/contas-variaveis/${id}/baixa`, {
+          method:  'PATCH',
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+          body:    JSON.stringify({ formaPagamentoId })
+        })
+        const json = await r.json()
+        if (!r.ok) { showToast(json.erro || 'Erro ao dar baixa.', 'danger'); return }
+
+        const tr = dt.rows().nodes().toArray().find(n => n.dataset.id == id)
+        if (tr) {
+          const trNovo = buildTr(json)
+          dt.row(tr).remove()
+          dt.row.add(trNovo).draw(false)
+          lucide.createIcons()
+        }
+        updateKPIs(dt)
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalDarBaixaContaVariavel')).hide()
+        showToast('Baixa registrada. Saldo do banco atualizado.')
+      } catch { showToast('Erro de comunicação.', 'danger') }
+    })
+
+    // ── Visualizar ────────────────────────────────────────────────────────────
+    $('#tableContasVariaveis tbody').on('click', '.btn-visualizar', function () {
+      const tr = this.closest('tr')
+      document.getElementById('cvViewData').textContent      = fmtData(tr.dataset.dataIso)
+      document.getElementById('cvViewStatus').innerHTML      = badgeHtml(tr.dataset.status)
+      document.getElementById('cvViewDescricao').textContent = tr.dataset.descricao
+      const tdCat  = $(tr).find('td').eq(2).text()
+      const tdBco  = $(tr).find('td').eq(3).text()
+      document.getElementById('cvViewCategoria').textContent = tdCat
+      document.getElementById('cvViewBanco').textContent     = tdBco
+      document.getElementById('cvViewValor').textContent     = fmtBRL(tr.dataset.valorRaw)
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('modalVisualizarContaVariavel')).show()
+    })
+
+    // ── Editar ────────────────────────────────────────────────────────────────
+    $('#tableContasVariaveis tbody').on('click', '.btn-editar', function () {
+      const tr = this.closest('tr')
+      document.getElementById('cvEditId').value          = tr.dataset.id
+      document.getElementById('cvEditDescricao').value   = tr.dataset.descricao
+      document.getElementById('cvEditBanco').value       = tr.dataset.bancoId
+      document.getElementById('cvEditCategoria').value   = tr.dataset.categoriaId
+      document.getElementById('cvEditValor').value       = tr.dataset.valorRaw.replace('.', ',')
+      document.getElementById('cvEditData').value        = tr.dataset.dataIso
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEditarContaVariavel')).show()
+    })
+
+    // ── Excluir ───────────────────────────────────────────────────────────────
+    $('#tableContasVariaveis tbody').on('click', '.btn-excluir', function () {
+      const tr = this.closest('tr')
+      document.getElementById('cvExcluirId').value              = tr.dataset.id
+      document.getElementById('cvExcluirDescricao').textContent = tr.dataset.descricao
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('modalExcluirContaVariavel')).show()
+    })
+
+    // ── Form: Novo Gasto ──────────────────────────────────────────────────────
+    document.getElementById('formNovaContaVariavel').addEventListener('submit', async e => {
+      e.preventDefault()
+      const body = {
+        descricao:   document.getElementById('cvNovaDescricao').value,
+        valor:       document.getElementById('cvNovaValor').value,
+        data:        document.getElementById('cvNovaData').value,
+        bancoId:     document.getElementById('cvNovaBanco').value,
+        categoriaId: document.getElementById('cvNovaCategoria').value || null
+      }
+      try {
+        const r = await fetch('/financeiro/api/contas-variaveis', {
+          method:  'POST',
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+          body:    JSON.stringify(body)
+        })
+        const json = await r.json()
+        if (!r.ok) { showToast(json.erro || 'Erro ao criar.', 'danger'); return }
+        const tr = buildTr(json)
+        dt.row.add(tr).draw(false)
+        lucide.createIcons()
+        updateKPIs(dt)
+        e.target.reset()
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalNovaContaVariavel')).hide()
+        showToast('Gasto registrado com sucesso.')
+      } catch { showToast('Erro de comunicação.', 'danger') }
+    })
+
+    // ── Form: Editar Gasto ────────────────────────────────────────────────────
+    document.getElementById('formEditarContaVariavel').addEventListener('submit', async e => {
+      e.preventDefault()
+      const id   = document.getElementById('cvEditId').value
+      const body = {
+        descricao:   document.getElementById('cvEditDescricao').value,
+        valor:       document.getElementById('cvEditValor').value,
+        data:        document.getElementById('cvEditData').value,
+        bancoId:     document.getElementById('cvEditBanco').value,
+        categoriaId: document.getElementById('cvEditCategoria').value || null
+      }
+      try {
+        const r = await fetch(`/financeiro/api/contas-variaveis/${id}`, {
+          method:  'PUT',
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+          body:    JSON.stringify(body)
+        })
+        const json = await r.json()
+        if (!r.ok) { showToast(json.erro || 'Erro ao atualizar.', 'danger'); return }
+
+        const trExistente = dt.rows().nodes().toArray().find(n => n.dataset.id == id)
+        if (trExistente) {
+          const trNovo = buildTr(json)
+          dt.row(trExistente).remove()
+          dt.row.add(trNovo).draw(false)
+          lucide.createIcons()
+          updateKPIs(dt)
+        }
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEditarContaVariavel')).hide()
+        showToast('Gasto atualizado com sucesso.')
+      } catch { showToast('Erro de comunicação.', 'danger') }
+    })
+
+    // ── Confirmar Exclusão ────────────────────────────────────────────────────
+    document.getElementById('btnConfirmarExcluirCV').addEventListener('click', async () => {
+      const id = document.getElementById('cvExcluirId').value
+      try {
+        const r = await fetch(`/financeiro/api/contas-variaveis/${id}`, {
+          method:  'DELETE',
+          headers: { 'X-CSRF-Token': csrf }
+        })
+        const json = await r.json()
+        if (!r.ok) { showToast(json.erro || 'Erro ao excluir.', 'danger'); return }
+
+        const tr = dt.rows().nodes().toArray().find(n => n.dataset.id == id)
+        if (tr) dt.row(tr).remove().draw(false)
+        updateKPIs(dt)
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('modalExcluirContaVariavel')).hide()
+        showToast('Gasto excluído com sucesso.')
+      } catch { showToast('Erro de comunicação.', 'danger') }
+    })
+  })
+})()
+</script>

@@ -1,0 +1,134 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<div class="container-fluid">
+  <div class="row">
+    <%- include('../partials/sidebar') %>
+
+    <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+      <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Dashboard Mercado</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+          <div class="btn-group me-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary">Exportar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+        <!-- Timeline Chart -->
+        <div class="col-lg-8">
+          <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white py-3 d-flex align-items-center justify-content-between">
+              <h6 class="m-0 font-weight-bold text-primary">Histórico de Duração por Produto</h6>
+              <div style="width: 150px;">
+                <select class="form-select form-select-sm" id="selectProdutoDura">
+                  <option value="arroz">Arroz 5kg</option>
+                  <option value="feijao">Feijão 1kg</option>
+                  <option value="leite">Leite 1L</option>
+                </select>
+              </div>
+            </div>
+            <div class="card-body">
+              <canvas id="chartDuracaoProduto" width="400" height="200"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI + Ranking -->
+        <div class="col-lg-4">
+          <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body">
+              <div class="d-flex align-items-center">
+                <div class="flex-shrink-0 bg-info bg-opacity-10 p-3 rounded">
+                  <i data-lucide="clock" class="text-info"></i>
+                </div>
+                <div class="flex-grow-1 ms-3">
+                  <h6 class="card-subtitle mb-1 text-muted small">Duração Média Geral</h6>
+                  <h4 class="card-title mb-0 text-info">18 Dias</h4>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-3">
+              <h6 class="m-0 font-weight-bold text-primary">Ranking Custo-Benefício</h6>
+            </div>
+            <div class="card-body p-0">
+              <div class="list-group list-group-flush">
+                <div class="list-group-item border-0 py-3">
+                  <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0 badge bg-warning rounded-circle p-2 me-3">
+                      <i data-lucide="award" style="width:16px;"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                      <h6 class="mb-0 small fw-bold">Atacadão</h6>
+                      <div class="progress mt-1" style="height: 6px;">
+                        <div class="progress-bar bg-success" style="width: 95%"></div>
+                      </div>
+                    </div>
+                    <div class="ms-3 text-end"><span class="small fw-bold">1º</span></div>
+                  </div>
+                </div>
+                <div class="list-group-item border-0 py-3">
+                  <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0 badge bg-secondary rounded-circle p-2 me-3">
+                      <i data-lucide="award" style="width:16px;"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                      <h6 class="mb-0 small fw-bold">Carrefour</h6>
+                      <div class="progress mt-1" style="height: 6px;">
+                        <div class="progress-bar bg-primary" style="width: 80%"></div>
+                      </div>
+                    </div>
+                    <div class="ms-3 text-end"><span class="small fw-bold">2º</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Variação de Preços -->
+        <div class="col-12">
+          <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-white py-3">
+              <h6 class="m-0 font-weight-bold text-primary">Variação de Preços por Mercado</h6>
+            </div>
+            <div class="card-body">
+              <div class="table-responsive">
+                <table class="table table-hover align-middle w-100" id="tableVariacaoPrecos">
+                  <thead>
+                    <tr>
+                      <th>Produto</th>
+                      <th>Mercado A</th>
+                      <th>Mercado B</th>
+                      <th>Variação</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Arroz 5kg</td>
+                      <td>R$ 22,90</td>
+                      <td>R$ 25,50</td>
+                      <td><span class="text-danger small fw-bold">+11%</span></td>
+                    </tr>
+                    <tr>
+                      <td>Feijão 1kg</td>
+                      <td>R$ 8,40</td>
+                      <td>R$ 7,90</td>
+                      <td><span class="text-success small fw-bold">-6%</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<%- include('../partials/scripts') %>

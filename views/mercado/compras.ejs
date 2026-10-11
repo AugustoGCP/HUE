@@ -1,0 +1,567 @@
+<%- include('../partials/head') %>
+<%- include('../partials/navbar') %>
+
+<div class="container-fluid">
+  <div class="row">
+    <%- include('../partials/sidebar') %>
+
+    <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4" x-data="comprasCrud()">
+
+      <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Histórico de Compras</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+          <div class="btn-group me-2">
+            <button type="button" class="btn btn-sm btn-outline-secondary" @click="abrirNovaCompra">
+              <i data-lucide="plus" class="align-text-bottom" style="width:14px;"></i> Lançar Compra
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Tabela de compras ───────────────────────────────────────────────── -->
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th class="ps-3">Data</th>
+                  <th>Estabelecimento</th>
+                  <th>Banco</th>
+                  <th class="text-center">Nº Itens</th>
+                  <th class="text-end">Total</th>
+                  <th class="text-center pe-3">Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="c in compras" :key="c.id">
+                  <tr>
+                    <td class="ps-3 small" x-text="fmtData(c.data)"></td>
+                    <td class="fw-semibold" x-text="c.mercado.nome"></td>
+                    <td class="small text-muted" x-text="c.banco.nome"></td>
+                    <td class="text-center small" x-text="c.itens.length"></td>
+                    <td class="text-end fw-semibold" x-text="fmtBRL(c.total)"></td>
+                    <td class="text-center pe-3">
+                      <div class="btn-toolbar justify-content-center gap-1">
+                        <button type="button" class="btn btn-sm btn-outline-secondary"
+                                title="Ver itens" @click="abrirVerItens(c)">
+                          <i data-lucide="eye" style="width:14px;"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-danger"
+                                title="Excluir" @click="abrirExcluir(c)">
+                          <i data-lucide="trash-2" style="width:14px;"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </template>
+                <tr x-show="compras.length === 0">
+                  <td colspan="6" class="text-center text-muted py-4 small">
+                    Nenhuma compra registrada. Clique em <strong>Lançar Compra</strong> para começar.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Modal: Nova Compra ─────────────────────────────────────────────── -->
+      <div class="modal fade" id="modalNovaCompra" x-ref="modalNovaCompra" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+          <div class="modal-content border-0 shadow">
+            <div class="modal-header border-bottom-0">
+              <h5 class="modal-title">Lançar Nova Compra</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+              <form id="formNovaCompra" @submit.prevent="confirmarCompra" novalidate>
+
+                <!-- Cabeçalho -->
+                <div class="row mb-3">
+                  <div class="col-md-6">
+                    <label class="form-label small fw-bold text-muted">Estabelecimento</label>
+                    <select x-model="novaCompra.mercadoId" class="form-select shadow-sm" required>
+                      <option value="">Selecione...</option>
+                      <template x-for="m in mercados" :key="m.id">
+                        <option :value="String(m.id)" x-text="m.nome"></option>
+                      </template>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-bold text-muted">Data</label>
+                    <input type="date" x-model="novaCompra.data" class="form-control shadow-sm" required>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <div class="col-md-6">
+                    <label class="form-label small fw-bold text-muted">Forma de Pagamento</label>
+                    <select x-model="novaCompra.formaPagamentoId" class="form-select shadow-sm">
+                      <option value="">Sem forma de pagamento</option>
+                      <template x-for="fp in formasPagamento" :key="fp.id">
+                        <option :value="String(fp.id)" x-text="fp.nome"></option>
+                      </template>
+                    </select>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-bold text-muted">Banco</label>
+                    <select x-model="novaCompra.bancoId" class="form-select shadow-sm" required>
+                      <option value="">Selecione...</option>
+                      <template x-for="b in bancos" :key="b.id">
+                        <option :value="String(b.id)" x-text="b.nome"></option>
+                      </template>
+                    </select>
+                  </div>
+                </div>
+
+                <hr class="my-2">
+
+                <!-- Linha de inserção de item -->
+                <div class="row g-2 align-items-end mb-2">
+                  <div class="col-md-6">
+                    <label class="form-label small fw-bold text-muted">Produto</label>
+                    <select x-model="itemAtual.produtoId" class="form-select form-select-sm shadow-sm">
+                      <option value="">Selecione...</option>
+                      <template x-for="p in produtos" :key="p.id">
+                        <option :value="String(p.id)" x-text="p.nome"></option>
+                      </template>
+                    </select>
+                  </div>
+                  <div class="col-md-2">
+                    <label class="form-label small fw-bold text-muted">Qtd.</label>
+                    <input type="text" x-model="itemAtual.qtd" class="form-control form-control-sm shadow-sm"
+                           inputmode="decimal" placeholder="1">
+                  </div>
+                  <div class="col-md-3">
+                    <label class="form-label small fw-bold text-muted">Preço Unit.</label>
+                    <div class="input-group input-group-sm shadow-sm">
+                      <span class="input-group-text">R$</span>
+                      <input type="text" x-model="itemAtual.preco" class="form-control"
+                             inputmode="decimal" placeholder="0,00">
+                    </div>
+                  </div>
+                  <div class="col-md-1 d-flex align-items-end">
+                    <button type="button" class="btn btn-outline-secondary btn-sm w-100"
+                            @click="adicionarItem" title="Adicionar item">
+                      <i data-lucide="plus" style="width:14px;"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Tabela de itens da compra -->
+                <div class="table-responsive mb-1">
+                  <table class="table table-sm table-hover align-middle mb-0">
+                    <thead class="table-light">
+                      <tr>
+                        <th>Produto</th>
+                        <th class="text-center">Qtd.</th>
+                        <th class="text-end">Preço Unit.</th>
+                        <th class="text-end">Subtotal</th>
+                        <th class="text-center" style="width:80px;">-</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <template x-for="(item, i) in itensCompra" :key="i">
+                        <tr>
+                          <td x-text="item.produtoNome" class="small"></td>
+                          <td class="text-center small" x-text="item.qtd"></td>
+                          <td class="text-end small" x-text="fmtBRL(parsePreco(item.preco))"></td>
+                          <td class="text-end small fw-semibold" x-text="fmtBRL(calcSubtotal(item))"></td>
+                          <td class="text-center">
+                            <div class="btn-toolbar justify-content-center gap-1">
+                              <button type="button" class="btn btn-sm btn-outline-secondary"
+                                      @click="abrirEditarItem(i)" title="Editar">
+                                <i data-lucide="edit-2" style="width:12px;"></i>
+                              </button>
+                              <button type="button" class="btn btn-sm btn-outline-danger"
+                                      @click="removerItem(i)" title="Remover">
+                                <i data-lucide="trash-2" style="width:12px;"></i>
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      </template>
+                      <tr x-show="itensCompra.length === 0">
+                        <td colspan="5" class="text-center text-muted small py-3">Nenhum item adicionado.</td>
+                      </tr>
+                    </tbody>
+                    <tfoot x-show="itensCompra.length > 0">
+                      <tr class="fw-bold">
+                        <td colspan="3" class="text-end small">Total</td>
+                        <td class="text-end" x-text="fmtBRL(totalItens)"></td>
+                        <td></td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+
+              </form>
+            </div>
+            <div class="modal-footer border-top-0">
+              <button type="button" class="btn btn-outline-secondary btn-sm px-4"
+                      data-bs-dismiss="modal">Cancelar</button>
+              <button type="submit" form="formNovaCompra"
+                      class="btn btn-primary btn-sm px-4 shadow-sm">Lançar Compra</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Modal: Editar Item ─────────────────────────────────────────────── -->
+      <div class="modal fade" id="modalEditarItem" x-ref="modalEditarItem" tabindex="-1"
+           aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+          <div class="modal-content border-0 shadow">
+            <div class="modal-header border-bottom-0">
+              <h5 class="modal-title">Editar Item</h5>
+            </div>
+            <div class="modal-body">
+              <form id="formEditarItem" @submit.prevent="salvarItemEditado" novalidate>
+                <div class="mb-3">
+                  <label class="form-label small fw-bold text-muted">Produto</label>
+                  <input type="text" class="form-control shadow-sm"
+                         x-model="editandoItem.produtoNome" readonly>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label small fw-bold text-muted">Qtd.</label>
+                  <input type="text" class="form-control shadow-sm" x-model="editandoItem.qtd"
+                         inputmode="decimal" required>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label small fw-bold text-muted">Preço Unit.</label>
+                  <div class="input-group shadow-sm">
+                    <span class="input-group-text">R$</span>
+                    <input type="text" class="form-control" x-model="editandoItem.preco"
+                           inputmode="decimal" placeholder="0,00" required>
+                  </div>
+                </div>
+                <div class="d-flex gap-2">
+                  <button type="button" class="btn btn-outline-secondary btn-sm w-50"
+                          @click="cancelarEdicaoItem">Cancelar</button>
+                  <button type="submit" class="btn btn-primary btn-sm w-50">Salvar</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Modal: Ver Itens ───────────────────────────────────────────────── -->
+      <div class="modal fade" id="modalVerItens" x-ref="modalVerItens" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+          <div class="modal-content border-0 shadow">
+            <div class="modal-header border-bottom-0">
+              <div>
+                <h5 class="modal-title mb-0"
+                    x-text="verItens.compra ? verItens.compra.mercado.nome : ''"></h5>
+                <small class="text-muted"
+                       x-text="verItens.compra ? fmtData(verItens.compra.data) + ' · ' + verItens.compra.banco.nome : ''">
+                </small>
+              </div>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-0">
+              <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th class="ps-3">Produto</th>
+                      <th class="text-center">Qtd.</th>
+                      <th class="text-end">Preço Unit.</th>
+                      <th class="text-end pe-3">Subtotal</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <template x-if="verItens.compra">
+                      <template x-for="item in verItens.compra.itens" :key="item.id">
+                        <tr>
+                          <td class="ps-3 small" x-text="item.produto.nome"></td>
+                          <td class="text-center small" x-text="item.qtd"></td>
+                          <td class="text-end small" x-text="fmtBRL(item.preco)"></td>
+                          <td class="text-end small fw-semibold pe-3" x-text="fmtBRL(item.subtotal)"></td>
+                        </tr>
+                      </template>
+                    </template>
+                  </tbody>
+                  <tfoot x-show="verItens.compra">
+                    <tr class="fw-bold">
+                      <td colspan="3" class="text-end small ps-3">Total</td>
+                      <td class="text-end pe-3"
+                          x-text="verItens.compra ? fmtBRL(verItens.compra.total) : ''"></td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Modal: Excluir ─────────────────────────────────────────────────── -->
+      <div class="modal fade" id="modalExcluir" x-ref="modalExcluir" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+          <div class="modal-content border-0 shadow">
+            <div class="modal-header border-bottom-0">
+              <h5 class="modal-title">Excluir Compra</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+              <p class="mb-1 small">Deseja excluir a compra de
+                <strong x-text="excluindo.mercadoNome"></strong>?</p>
+              <p class="small text-muted mb-3">
+                <span x-text="excluindo.data ? fmtData(excluindo.data) : ''"></span>
+                — <span x-text="fmtBRL(excluindo.total)"></span>
+              </p>
+              <p class="small text-warning mb-3">
+                <i data-lucide="alert-triangle" style="width:14px;" class="me-1"></i>
+                O débito no banco será revertido.
+              </p>
+              <div class="d-flex gap-2">
+                <button type="button" class="btn btn-outline-secondary btn-sm w-50"
+                        data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-danger btn-sm w-50"
+                        id="btnConfirmarExclusao" @click="confirmarExclusao">Excluir</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index:1100">
+  <div id="toastHue" class="toast align-items-center border-0" role="alert"
+       aria-live="assertive" aria-atomic="true">
+    <div class="d-flex">
+      <div class="toast-body fw-semibold" id="toastHueMsg"></div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto"
+              data-bs-dismiss="toast" aria-label="Fechar"></button>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/scripts') %>
+
+<script>
+  function csrfHeader() {
+    return { 'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content }
+  }
+
+  function showToast(tipo, msg) {
+    const map = { success: 'text-bg-success', danger: 'text-bg-danger', warning: 'text-bg-warning', info: 'text-bg-info' }
+    const el  = document.getElementById('toastHue')
+    el.className = `toast align-items-center border-0 ${map[tipo] || 'text-bg-secondary'}`
+    document.getElementById('toastHueMsg').textContent = msg
+    bootstrap.Toast.getOrCreateInstance(el, { delay: 4000 }).show()
+  }
+
+  window.__hue = {
+    compras:         <%- JSON.stringify(compras) %>,
+    mercados:        <%- JSON.stringify(mercados) %>,
+    produtos:        <%- JSON.stringify(produtos) %>,
+    bancos:          <%- JSON.stringify(bancos) %>,
+    formasPagamento: <%- JSON.stringify(formasPagamento) %>
+  }
+
+  document.addEventListener('alpine:init', () => {
+    Alpine.data('comprasCrud', () => ({
+      compras:         window.__hue.compras,
+      mercados:        window.__hue.mercados,
+      produtos:        window.__hue.produtos,
+      bancos:          window.__hue.bancos,
+      formasPagamento: window.__hue.formasPagamento,
+
+      novaCompra:   { mercadoId: '', bancoId: '', formaPagamentoId: '', data: '' },
+      itemAtual:    { produtoId: '', qtd: '1', preco: '' },
+      itensCompra:  [],
+
+      editandoItem: { index: null, produtoId: '', produtoNome: '', qtd: '', preco: '' },
+
+      verItens:  { compra: null },
+      excluindo: { id: null, mercadoNome: '', data: null, total: 0 },
+
+      // ── Init ────────────────────────────────────────────────────────────
+
+      init() {
+        this.$nextTick(() => lucide.createIcons())
+      },
+
+      // ── Formatação ──────────────────────────────────────────────────────
+
+      fmtBRL(v) {
+        return Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+      },
+
+      fmtData(d) {
+        return new Date(d).toLocaleDateString('pt-BR', { timeZone: 'UTC' })
+      },
+
+      parsePreco(v) {
+        return parseFloat(String(v).replace(',', '.')) || 0
+      },
+
+      calcSubtotal(item) {
+        const q = parseFloat(String(item.qtd).replace(',', '.')) || 0
+        const p = parseFloat(String(item.preco).replace(',', '.')) || 0
+        return q * p
+      },
+
+      get totalItens() {
+        return this.itensCompra.reduce((acc, i) => acc + this.calcSubtotal(i), 0)
+      },
+
+      // ── Nova Compra ─────────────────────────────────────────────────────
+
+      abrirNovaCompra() {
+        const hoje = new Date().toISOString().slice(0, 10)
+        this.novaCompra  = { mercadoId: '', bancoId: '', formaPagamentoId: '', data: hoje }
+        this.itemAtual   = { produtoId: '', qtd: '1', preco: '' }
+        this.itensCompra = []
+        bootstrap.Modal.getOrCreateInstance(this.$refs.modalNovaCompra).show()
+        this.$nextTick(() => lucide.createIcons())
+      },
+
+      adicionarItem() {
+        const { produtoId, qtd, preco } = this.itemAtual
+        if (!produtoId) return showToast('warning', 'Selecione um produto.')
+        const qtdN  = parseFloat(String(qtd).replace(',', '.'))
+        const precoN = parseFloat(String(preco).replace(',', '.'))
+        if (isNaN(qtdN)   || qtdN   <= 0) return showToast('warning', 'Quantidade deve ser maior que zero.')
+        if (isNaN(precoN) || precoN <= 0) return showToast('warning', 'Preço deve ser maior que zero.')
+
+        const prod = this.produtos.find(p => p.id === Number(produtoId))
+        this.itensCompra.push({
+          produtoId,
+          produtoNome: prod ? prod.nome : '—',
+          qtd:         String(qtdN),
+          preco:       String(precoN)
+        })
+        this.itemAtual = { produtoId: '', qtd: '1', preco: '' }
+        this.$nextTick(() => lucide.createIcons())
+      },
+
+      removerItem(i) {
+        this.itensCompra.splice(i, 1)
+      },
+
+      // ── Editar item (modal secundário) ──────────────────────────────────
+
+      abrirEditarItem(i) {
+        const item = this.itensCompra[i]
+        this.editandoItem = {
+          index:       i,
+          produtoId:   item.produtoId,
+          produtoNome: item.produtoNome,
+          qtd:         String(item.qtd),
+          preco:       String(item.preco)
+        }
+        bootstrap.Modal.getOrCreateInstance(this.$refs.modalNovaCompra).hide()
+        this.$refs.modalNovaCompra.addEventListener('hidden.bs.modal', () => {
+          bootstrap.Modal.getOrCreateInstance(this.$refs.modalEditarItem).show()
+        }, { once: true })
+      },
+
+      salvarItemEditado() {
+        const qtdN  = parseFloat(String(this.editandoItem.qtd).replace(',', '.'))
+        const precoN = parseFloat(String(this.editandoItem.preco).replace(',', '.'))
+        if (isNaN(qtdN)   || qtdN   <= 0) return showToast('warning', 'Quantidade inválida.')
+        if (isNaN(precoN) || precoN <= 0) return showToast('warning', 'Preço inválido.')
+        this.itensCompra[this.editandoItem.index] = {
+          produtoId:   this.editandoItem.produtoId,
+          produtoNome: this.editandoItem.produtoNome,
+          qtd:         String(qtdN),
+          preco:       String(precoN)
+        }
+        this._voltarParaCompra()
+      },
+
+      cancelarEdicaoItem() {
+        this._voltarParaCompra()
+      },
+
+      _voltarParaCompra() {
+        bootstrap.Modal.getOrCreateInstance(this.$refs.modalEditarItem).hide()
+        this.$refs.modalEditarItem.addEventListener('hidden.bs.modal', () => {
+          bootstrap.Modal.getOrCreateInstance(this.$refs.modalNovaCompra).show()
+          this.$nextTick(() => lucide.createIcons())
+        }, { once: true })
+      },
+
+      async confirmarCompra() {
+        const { mercadoId, bancoId, formaPagamentoId, data } = this.novaCompra
+        if (!mercadoId)            return showToast('warning', 'Selecione o estabelecimento.')
+        if (!bancoId)              return showToast('warning', 'Selecione o banco.')
+        if (!data)                 return showToast('warning', 'Informe a data.')
+        if (!this.itensCompra.length) return showToast('warning', 'Adicione pelo menos um item.')
+
+        const payload = {
+          mercadoId,
+          bancoId,
+          formaPagamento: formaPagamentoId || null,
+          data,
+          itens: this.itensCompra.map(i => ({
+            produtoId: i.produtoId,
+            qtd:       i.qtd,
+            preco:     i.preco
+          }))
+        }
+
+        try {
+          const res  = await fetch('/mercado/api/compras', {
+            method:  'POST',
+            headers: { 'Content-Type': 'application/json', ...csrfHeader() },
+            body:    JSON.stringify(payload)
+          })
+          const resp = await res.json()
+          if (!res.ok) return showToast('danger', resp.erro || 'Erro ao lançar compra.')
+          this.compras.unshift(resp)
+          bootstrap.Modal.getOrCreateInstance(this.$refs.modalNovaCompra).hide()
+          showToast('success', 'Compra lançada com sucesso.')
+          await this.$nextTick(); lucide.createIcons()
+        } catch {
+          showToast('danger', 'Erro ao lançar compra. Tente novamente.')
+        }
+      },
+
+      // ── Ver itens ────────────────────────────────────────────────────────
+
+      abrirVerItens(compra) {
+        this.verItens = { compra }
+        bootstrap.Modal.getOrCreateInstance(this.$refs.modalVerItens).show()
+      },
+
+      // ── Excluir ──────────────────────────────────────────────────────────
+
+      abrirExcluir(compra) {
+        this.excluindo = {
+          id:          compra.id,
+          mercadoNome: compra.mercado.nome,
+          data:        compra.data,
+          total:       compra.total
+        }
+        bootstrap.Modal.getOrCreateInstance(this.$refs.modalExcluir).show()
+      },
+
+      async confirmarExclusao() {
+        try {
+          const res = await fetch(`/mercado/api/compras/${this.excluindo.id}`, {
+            method: 'DELETE', headers: csrfHeader()
+          })
+          if (!res.ok) {
+            const resp = await res.json()
+            bootstrap.Modal.getOrCreateInstance(this.$refs.modalExcluir).hide()
+            return showToast('danger', resp.erro || 'Erro ao excluir.')
+          }
+          this.compras = this.compras.filter(c => c.id !== this.excluindo.id)
+          bootstrap.Modal.getOrCreateInstance(this.$refs.modalExcluir).hide()
+          showToast('success', 'Compra excluída com sucesso.')
+        } catch {
+          showToast('danger', 'Erro ao excluir. Tente novamente.')
+        }
+      }
+    }))
+  })
+</script>
