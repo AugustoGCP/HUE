@@ -9,6 +9,10 @@ history_conversation.md
 # Resultados de pentest (achados de vulnerabilidade/exploração) — nunca versionar
 /pentest-swarm-results
 
+# Screenshots temporários (podem conter segredos/credenciais nos prints) — nunca versionar
+/Capturar.png
+/capturar.png
+
 /generated/prisma
 
 # WhatsApp (whatsapp-web.js) — sessão/auth e cache do Puppeteer, nunca versionar
