@@ -8,14 +8,25 @@ const prisma = new PrismaClient({ adapter })
 
 const FORMAS_PAGAMENTO = ['Dinheiro', 'Cartão Débito', 'Cartão Crédito', 'PIX', 'Transferência']
 
+const EMAIL_PADRAO = 'augusto.gcp@tutamail.com'
+
 async function main() {
-  const senhaHash = await bcrypt.hash('***SENHA-REMOVIDA***', 12)
+  // Senha nunca hardcoded no código-fonte — sempre vem do ambiente.
+  const senhaPlana = process.env.SEED_SENHA
+  if (!senhaPlana) {
+    throw new Error(
+      'Defina SEED_SENHA no ambiente antes de rodar o seed (ex.: SEED_SENHA="..." npx prisma db seed). ' +
+      'Nunca hardcode a senha no código-fonte.'
+    )
+  }
+
+  const senhaHash = await bcrypt.hash(senhaPlana, 12)
   await prisma.usuario.upsert({
-    where: { email: 'augusto.gcp@tutamail.com' },
+    where: { email: EMAIL_PADRAO },
     update: {},
     create: {
       nome: 'Augusto Pires',
-      email: 'augusto.gcp@tutamail.com',
+      email: EMAIL_PADRAO,
       senhaHash
     }
   })
@@ -29,7 +40,7 @@ async function main() {
   }
 
   console.log('Seed concluído.')
-  console.log('Usuário padrão: admin@hue.local / ***SENHA-REMOVIDA***')
+  console.log(`Usuário padrão: ${EMAIL_PADRAO} (senha definida via SEED_SENHA — não exibida no log)`)
   console.log(`Formas de pagamento inseridas: ${FORMAS_PAGAMENTO.join(', ')}`)
 }
 
