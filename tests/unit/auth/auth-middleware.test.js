@@ -4,7 +4,7 @@
  * Testa sessionFingerprint e requireAuth sem Express real.
  */
 
-const { sessionFingerprint, requireAuth } = require('../../../middleware/auth')
+const { sessionFingerprint, requireAuth, requestDiagnostics } = require('../../../middleware/auth')
 
 const VALID_IP = '127.0.0.1'
 const VALID_UA = 'TestAgent/1.0'
@@ -151,5 +151,152 @@ describe('requireAuth', () => {
     requireAuth(req, res, next)
     expect(req.session.destroy).toHaveBeenCalled()
     expect(next).not.toHaveBeenCalled()
+  })
+})
+
+// ─── requestDiagnostics ────────────────────────────────────────────────────
+// Instrumentação de diagnóstico (ver docs/lessons/) para investigar sessão
+// expirando em produção atrás do proxy do Render.
+
+describe('requestDiagnostics', () => {
+  test('monta objeto com ip, xForwardedFor e userAgent a partir do req', () => {
+    const req = {
+      ip: '1.2.3.4',
+      headers: {
+        'x-forwarded-for': '5.6.7.8',
+        'user-agent': 'UA-X',
+      },
+    }
+
+    expect(requestDiagnostics(req)).toEqual({
+      ip: '1.2.3.4',
+      xForwardedFor: '5.6.7.8',
+      userAgent: 'UA-X',
+    })
+  })
+
+  test('sem header x-forwarded-for → xForwardedFor é null', () => {
+    const req = { ip: '1.2.3.4', headers: { 'user-agent': 'UA-X' } }
+
+    expect(requestDiagnostics(req).xForwardedFor).toBeNull()
+  })
+
+  test('sem header user-agent → userAgent é string vazia', () => {
+    const req = { ip: '1.2.3.4', headers: {} }
+
+    expect(requestDiagnostics(req).userAgent).toBe('')
+  })
+})
+
+// ─── requireAuth — logging diagnóstico ─────────────────────────────────────
+
+describe('requireAuth — logging diagnóstico', () => {
+  const VALID_FP = sessionFingerprint({ ip: VALID_IP, headers: { 'user-agent': VALID_UA } })
+
+  function makeValidReq(sessionOverrides = {}) {
+    return {
+      ip: VALID_IP,
+      headers: { 'user-agent': VALID_UA },
+      sessionID: 'sess-abc-123',
+      session: {
+        usuarioId: 1,
+        fingerprint: VALID_FP,
+        loginAt: Date.now(),
+        destroy: jest.fn(cb => cb && cb()),
+        ...sessionOverrides,
+      },
+    }
+  }
+
+  function makeRes() {
+    return { redirect: jest.fn() }
+  }
+
+  let warnSpy
+
+  beforeEach(() => {
+    warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {})
+  })
+
+  afterEach(() => {
+    warnSpy.mockRestore()
+  })
+
+  test('sem req.session.usuarioId → redireciona para /login sem chamar console.warn', () => {
+    const res = makeRes()
+    const next = jest.fn()
+    const req = makeValidReq({ usuarioId: undefined })
+
+    requireAuth(req, res, next)
+
+    expect(res.redirect).toHaveBeenCalledWith('/login')
+    expect(next).not.toHaveBeenCalled()
+    expect(warnSpy).not.toHaveBeenCalled()
+  })
+
+  test('fingerprint não bate → console.warn com mensagem e contexto, sessão destruída e redireciona', () => {
+    const res = makeRes()
+    const next = jest.fn()
+    const req = makeValidReq({ fingerprint: 'fingerprint_falso_de_outro_dispositivo' })
+
+    requireAuth(req, res, next)
+
+    expect(warnSpy).toHaveBeenCalledTimes(1)
+
+    const [msg, ctx] = warnSpy.mock.calls[0]
+    expect(msg).toEqual(expect.stringContaining('sessão destruída'))
+    expect(msg.toLowerCase()).toEqual(expect.stringContaining('fingerprint'))
+
+    expect(ctx).toEqual(
+      expect.objectContaining({
+        sessionId: 'sess-abc-123',
+        usuarioId: 1,
+        atual: expect.anything(),
+        fingerprintSalvo: 'fingerprint_falso_de_outro_dispositivo',
+        fingerprintAtual: VALID_FP,
+      })
+    )
+
+    expect(req.session.destroy).toHaveBeenCalled()
+    expect(res.redirect).toHaveBeenCalledWith('/login')
+    expect(next).not.toHaveBeenCalled()
+  })
+
+  test('timeout absoluto estourado → console.warn com mensagem e contexto, sessão destruída e redireciona', () => {
+    const res = makeRes()
+    const next = jest.fn()
+    const loginAtAntigo = Date.now() - 9 * 3600000 // 9h atrás
+    const req = makeValidReq({ loginAt: loginAtAntigo })
+
+    requireAuth(req, res, next)
+
+    expect(warnSpy).toHaveBeenCalledTimes(1)
+
+    const [msg, ctx] = warnSpy.mock.calls[0]
+    expect(msg.toLowerCase()).toEqual(expect.stringContaining('timeout'))
+
+    expect(ctx).toEqual(
+      expect.objectContaining({
+        sessionId: 'sess-abc-123',
+        usuarioId: 1,
+        loginAt: loginAtAntigo,
+        agora: expect.any(Number),
+        decorridoMs: expect.any(Number),
+      })
+    )
+
+    expect(req.session.destroy).toHaveBeenCalled()
+    expect(res.redirect).toHaveBeenCalledWith('/login')
+    expect(next).not.toHaveBeenCalled()
+  })
+
+  test('sessão totalmente válida → chama next() sem console.warn', () => {
+    const next = jest.fn()
+    const req = makeValidReq()
+
+    requireAuth(req, makeRes(), next)
+
+    expect(next).toHaveBeenCalledTimes(1)
+    expect(warnSpy).not.toHaveBeenCalled()
   })
 })

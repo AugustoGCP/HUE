@@ -1,17 +1,24 @@
 /**
  * Testes E2E — CRUD de Receitas
  * Requer servidor rodando em http://localhost:3000 (webServer no playwright.config.js)
- * Credenciais de teste: admin@hue.local / ***SENHA-REMOVIDA***
+ * Credenciais de teste: augusto.gcp@tutamail.com / ver SEED_SENHA no .env
  */
 
 const { test, expect } = require('@playwright/test')
+require('dotenv').config()
+
+// Senha nunca hardcoded no código-fonte — vem do mesmo SEED_SENHA usado por prisma/seed.js.
+const SENHA_TESTE = process.env.SEED_SENHA
+if (!SENHA_TESTE) {
+  throw new Error('Defina SEED_SENHA no ambiente (.env) antes de rodar os testes e2e.')
+}
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 async function login(page) {
   await page.goto('/login')
-  await page.fill('#email', 'admin@hue.local')
-  await page.fill('#senha', '***SENHA-REMOVIDA***')
+  await page.fill('#email', 'augusto.gcp@tutamail.com')
+  await page.fill('#senha', SENHA_TESTE)
   await page.click('button[type="submit"]')
   await page.waitForURL('**/dashboard')
 }

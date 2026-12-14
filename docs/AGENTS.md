@@ -62,7 +62,8 @@ Uma task/feature só está pronta quando:
 - [ ] `validation.md` tem todos os critérios marcados.
 - [ ] Nenhum item de "O que nunca fazer" foi violado.
 - [ ] Documentação (`docs/architecture.md` e/ou `docs/skills/`) atualizada se um padrão novo surgiu.
-- [ ] Todo erro real encontrado durante a task (bug, regressão, suposição errada, falha de teste com causa não óbvia) foi documentado em `docs/lessons/` — ver seção 6.
+- [ ] Todo erro real encontrado durante a task (bug, regressão, suposição errada, falha de teste com causa não óbvia) foi documentado em `docs/lessons/` — ver seção 5.
+- [ ] Todo fluxo de negação/validação de segurança novo tem log de diagnóstico — ver seção 6.
 
 ## 5. Lições aprendidas (`docs/lessons/`) — documentação obrigatória de erros
 
@@ -76,12 +77,21 @@ Processo:
 2. Ao encontrar e corrigir um erro novo, crie um arquivo em `docs/lessons/` seguindo o template em `docs/lessons/README.md`.
 3. Isso vale tanto para erros no código do produto quanto para erros nos próprios testes (unit, integração, e2e) e na infraestrutura/configuração.
 
-## 6. O que NUNCA fazer
+## 6. Logging de diagnóstico é parte da entrega, não um extra
+
+Todo fluxo que **nega acesso, invalida algo, rejeita uma requisição, ou toma qualquer decisão de segurança/validação não-óbvia** deve logar o motivo e o contexto relevante no momento em que a decisão é tomada — isso é parte do código a ser implementado, não algo que se adiciona depois, reativamente, só quando já virou um incidente em produção.
+
+O log deve conter o suficiente pra reconstruir o "porquê" sem precisar reproduzir o bug depois (ex.: identificadores da sessão/requisição, os valores atuais vs. os valores esperados/salvos que levaram à decisão). Isso vale especialmente para: autenticação e fingerprint de sessão, rate limiting, CSRF, timeouts, qualquer `destroy`/`reject`/`throw` motivado por uma checagem de segurança.
+
+Motivo concreto que gerou esta regra: ver `docs/lessons/2026-12-14-sessao-expira-em-segundos-sem-log-diagnostico.md` — um bug de sessão em produção (Render) ficou sem diagnóstico possível por não existir nenhum log nos pontos onde a sessão era destruída.
+
+## 7. O que NUNCA fazer
 
 - Nunca escrever código de produção sem spec aprovada — nem "só um teste rápido", nem "é óbvio". Se parece óbvio, a spec é rápida de escrever.
 - Nunca editar `specs/_exemplo-feature/` como se fosse uma feature real — é só referência.
 - Nunca marcar `Status: Aprovado` em nome do usuário. Só o usuário aprova.
 - Nunca colocar regra de negócio específica do produto neste arquivo — isso vai no `CLAUDE.md` do projeto real.
 - Nunca deixar um erro investigado sem registrar a lição em `docs/lessons/` (seção 5).
+- Nunca implementar um fluxo de negação/validação de segurança sem o log de diagnóstico correspondente (seção 6).
 
 Regras específicas do domínio/stack do projeto: ver `CLAUDE.md` na raiz do repositório do projeto real.

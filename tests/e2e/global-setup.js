@@ -5,6 +5,13 @@
  */
 const { chromium } = require('@playwright/test')
 const path         = require('path')
+require('dotenv').config()
+
+// Senha nunca hardcoded no código-fonte — vem do mesmo SEED_SENHA usado por prisma/seed.js.
+const SENHA_TESTE = process.env.SEED_SENHA
+if (!SENHA_TESTE) {
+  throw new Error('Defina SEED_SENHA no ambiente (.env) antes de rodar os testes e2e.')
+}
 
 module.exports = async () => {
   const browser = await chromium.launch()
@@ -13,7 +20,7 @@ module.exports = async () => {
 
   await page.goto('/login')
   await page.fill('#email', 'augusto.gcp@tutamail.com')
-  await page.fill('#senha', '***SENHA-REMOVIDA***')
+  await page.fill('#senha', SENHA_TESTE)
   await page.click('button[type="submit"]')
   await page.waitForURL('**/dashboard')
 

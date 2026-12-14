@@ -4,10 +4,17 @@
  * Cobre: fluxo de login, erros de credencial, bloqueio por tentativas,
  * proteção CSRF no formulário, redirecionamentos de autenticação e logout.
  *
- * Credenciais de teste: admin@hue.local / ***SENHA-REMOVIDA***
+ * Credenciais de teste: augusto.gcp@tutamail.com / ver SEED_SENHA no .env
  */
 
 const { test, expect } = require('@playwright/test')
+require('dotenv').config()
+
+// Senha nunca hardcoded no código-fonte — vem do mesmo SEED_SENHA usado por prisma/seed.js.
+const SENHA_TESTE = process.env.SEED_SENHA
+if (!SENHA_TESTE) {
+  throw new Error('Defina SEED_SENHA no ambiente (.env) antes de rodar os testes e2e.')
+}
 
 // ─── Contexto sem autenticação (storageState em branco) ───────────────────────
 // Sobrepõe o storageState global (auth.json) para testes que precisam do
@@ -81,7 +88,7 @@ test.describe('Acesso não autenticado', () => {
 
   test('login com senha errada decrementa tentativas restantes', async ({ page }) => {
     await page.goto('/login')
-    await page.fill('#email', 'admin@hue.local')
+    await page.fill('#email', 'augusto.gcp@tutamail.com')
     await page.fill('#senha', 'senhaErrada!')
     await page.click('button[type="submit"]')
 
@@ -92,8 +99,8 @@ test.describe('Acesso não autenticado', () => {
 
   test('login com credenciais válidas redireciona para /dashboard', async ({ page }) => {
     await page.goto('/login')
-    await page.fill('#email', 'admin@hue.local')
-    await page.fill('#senha', '***SENHA-REMOVIDA***')
+    await page.fill('#email', 'augusto.gcp@tutamail.com')
+    await page.fill('#senha', SENHA_TESTE)
     await page.click('button[type="submit"]')
     await expect(page).toHaveURL(/\/dashboard/)
   })
@@ -101,8 +108,8 @@ test.describe('Acesso não autenticado', () => {
   test('/login com sessão ativa redireciona para /dashboard (já autenticado)', async ({ page }) => {
     // Primeiro faz login
     await page.goto('/login')
-    await page.fill('#email', 'admin@hue.local')
-    await page.fill('#senha', '***SENHA-REMOVIDA***')
+    await page.fill('#email', 'augusto.gcp@tutamail.com')
+    await page.fill('#senha', SENHA_TESTE)
     await page.click('button[type="submit"]')
     await expect(page).toHaveURL(/\/dashboard/)
 
@@ -181,8 +188,8 @@ test.describe('Logout', () => {
 
   async function loginFresh(page) {
     await page.goto('/login')
-    await page.fill('#email', 'admin@hue.local')
-    await page.fill('#senha', '***SENHA-REMOVIDA***')
+    await page.fill('#email', 'augusto.gcp@tutamail.com')
+    await page.fill('#senha', SENHA_TESTE)
     await page.click('button[type="submit"]')
     await page.waitForURL('**/dashboard')
   }

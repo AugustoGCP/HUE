@@ -1,6 +1,6 @@
 const { validateToken }      = require('../lib/csrf')
 const { ValidationError }    = require('../lib/errors')
-const { sessionFingerprint } = require('../middleware/auth')
+const { sessionFingerprint, requestDiagnostics } = require('../middleware/auth')
 const AuthService            = require('../services/auth.service')
 
 function loginPage(req, res) {
@@ -28,6 +28,8 @@ async function login(req, res) {
       req.session.usuarioNome = usuario.nome
       req.session.fingerprint = sessionFingerprint(req)
       req.session.loginAt     = Date.now()
+
+      console.log('[auth] login bem-sucedido', { sessionId: req.sessionID, usuarioId: usuario.id, diagnostico: requestDiagnostics(req) })
 
       req.session.save(err2 => {
         if (err2) return res.render('auth/login', { title: 'Login', erro: 'Erro interno. Tente novamente.' })
