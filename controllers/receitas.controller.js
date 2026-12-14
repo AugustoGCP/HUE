@@ -1,15 +1,16 @@
 const { AppError }      = require('../lib/errors')
+const { requireString } = require('../lib/http-fields')
 const ReceitasService   = require('../services/receitas.service')
 
 async function criar(req, res) {
-  const dados = {
-    descricao:   (req.body.descricao || '').trim(),
-    valor:       parseFloat(req.body.valor),
-    recorrencia: req.body.recorrencia,
-    diaReceb:    parseInt(req.body.diaReceb),
-    bancoId:     parseInt(req.body.bancoId)
-  }
   try {
+    const dados = {
+      descricao:   requireString(req.body.descricao, 'Descrição'),
+      valor:       parseFloat(req.body.valor),
+      recorrencia: req.body.recorrencia,
+      diaReceb:    parseInt(req.body.diaReceb),
+      bancoId:     parseInt(req.body.bancoId)
+    }
     const receita = await ReceitasService.criar(dados)
     res.status(201).json(receita)
   } catch (e) {
@@ -21,14 +22,14 @@ async function criar(req, res) {
 
 async function atualizar(req, res) {
   const id    = parseInt(req.params.id)
-  const dados = {
-    descricao:   (req.body.descricao || '').trim(),
-    valor:       parseFloat(req.body.valor),
-    recorrencia: req.body.recorrencia,
-    diaReceb:    parseInt(req.body.diaReceb),
-    bancoId:     parseInt(req.body.bancoId)
-  }
   try {
+    const dados = {
+      descricao:   requireString(req.body.descricao, 'Descrição'),
+      valor:       parseFloat(req.body.valor),
+      recorrencia: req.body.recorrencia,
+      diaReceb:    parseInt(req.body.diaReceb),
+      bancoId:     parseInt(req.body.bancoId)
+    }
     const receita = await ReceitasService.atualizar(id, dados)
     res.json(receita)
   } catch (e) {

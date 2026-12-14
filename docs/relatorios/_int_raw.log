@@ -1,0 +1,13 @@
+
+> hue@1.0.0 test:integration
+> cross-env NODE_ENV=test jest --selectProjects integration
+
+Running one project: integration
+(node:22392) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+
+Test Suites: 12 passed, 12 total
+Tests:       149 passed, 149 total
+Snapshots:   0 total
+Time:        10.173 s
+Ran all test suites.

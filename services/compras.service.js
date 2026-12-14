@@ -75,6 +75,19 @@ async function criar({ mercadoId, bancoId, formaPagamento, data, itens }) {
   if (!mercado) throw new NotFoundError('Estabelecimento não encontrado.')
   if (!banco)   throw new NotFoundError('Banco não encontrado.')
 
+  // Verificar saldo disponível no banco antes de persistir qualquer coisa
+  const movs = await prisma.movimentacao.findMany({
+    where:  { bancoId: bId, deletadoEm: null },
+    select: { tipo: true, valor: true }
+  })
+  const saldo = movs.reduce((acc, m) =>
+    m.tipo === 'CREDITO' ? acc + Number(m.valor) : acc - Number(m.valor), 0)
+
+  if (saldo < total) {
+    const saldoFmt = saldo.toFixed(2).replace('.', ',')
+    throw new ValidationError(`Saldo insuficiente no banco. Disponível: R$ ${saldoFmt}.`)
+  }
+
   const descricao = `Compra - ${mercado.nome}`
 
   return prisma.$transaction(async (tx) => {

@@ -691,10 +691,10 @@
   }
 
   window.__hue = {
-    bancos:          <%- JSON.stringify(bancos) %>,
-    receitas:        <%- JSON.stringify(receitas) %>,
-    categorias:      <%- JSON.stringify(categorias) %>,
-    formasPagamento: <%- JSON.stringify(formasPagamento) %>
+    bancos:          <%- safeJson(bancos) %>,
+    receitas:        <%- safeJson(receitas) %>,
+    categorias:      <%- safeJson(categorias) %>,
+    formasPagamento: <%- safeJson(formasPagamento) %>
   }
 
   document.addEventListener('alpine:init', () => {
@@ -1095,7 +1095,7 @@
     }))
 
     Alpine.data('cartaoCrud', () => ({
-      cartoes:      <%- JSON.stringify(cartoes) %>,
+      cartoes:      <%- safeJson(cartoes) %>,
       nome:         '',
       limite:       '',
       diaVencimento: '',

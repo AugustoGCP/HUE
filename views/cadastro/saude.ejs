@@ -296,7 +296,7 @@ function alimentoCrud() {
   }
 
   return {
-    itens:     <%- JSON.stringify(alimentos) %>,
+    itens:     <%- safeJson(alimentos) %>,
     form:      empty(),
     editando:  false,
     editId:    null,
@@ -381,7 +381,7 @@ function alimentoCrud() {
 // ── Exercícios (catálogo) ─────────────────────────────────────────────────────
 function exercicioCatCrud() {
   return {
-    itens:     <%- JSON.stringify(exerciciosCat) %>,
+    itens:     <%- safeJson(exerciciosCat) %>,
     form:      { nome: '', tipo: 'CARDIO', caloriasMinuto: '' },
     editando:  false,
     editId:    null,

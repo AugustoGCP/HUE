@@ -424,10 +424,10 @@ const _csrf = document.querySelector('meta[name="csrf-token"]').content
 
 window.__hueDiario = {
   data:          '<%= data %>',
-  resumo:        <%- JSON.stringify(resumo) %>,
-  alimentos:     <%- JSON.stringify(alimentos) %>,
-  exerciciosCat: <%- JSON.stringify(exerciciosCat) %>,
-  bancos:        <%- JSON.stringify(bancos) %>
+  resumo:        <%- safeJson(resumo) %>,
+  alimentos:     <%- safeJson(alimentos) %>,
+  exerciciosCat: <%- safeJson(exerciciosCat) %>,
+  bancos:        <%- safeJson(bancos) %>
 }
 
 function saudeDiario() {

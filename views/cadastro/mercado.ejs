@@ -290,8 +290,8 @@
   }
 
   window.__hue = {
-    mercados: <%- JSON.stringify(mercados) %>,
-    produtos: <%- JSON.stringify(produtos) %>
+    mercados: <%- safeJson(mercados) %>,
+    produtos: <%- safeJson(produtos) %>
   }
 
   document.addEventListener('alpine:init', () => {

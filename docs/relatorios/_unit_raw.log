@@ -1,0 +1,315 @@
+
+> hue@1.0.0 test:unit
+> cross-env NODE_ENV=test jest --selectProjects unit
+
+Running one project: unit
+FAIL unit tests/unit/whatsapp/client-conexao.test.js
+  ● desconectar › fecha o browser via pupBrowser.close() (não destroy)
+
+    TypeError: Cannot read properties of undefined (reading 'catch')
+
+    [0m [90m 126 |[39m   }
+     [90m 127 |[39m
+    [31m[1m>[22m[39m[90m 128 |[39m   _client[33m.[39minitialize()[33m.[39m[36mcatch[39m((err) [33m=>[39m {
+     [90m     |[39m                       [31m[1m^[22m[39m
+     [90m 129 |[39m     _status    [33m=[39m [32m'DESCONECTADO'[39m
+     [90m 130 |[39m     _qrDataUrl [33m=[39m [36mnull[39m
+     [90m 131 |[39m     console[33m.[39merror([32m'[WhatsApp] Falha ao inicializar cliente:'[39m[33m,[39m err)[0m
+
+      at Object.iniciar (whatsapp/client.js:128:23)
+      at Object.iniciar (tests/unit/whatsapp/client-conexao.test.js:71:7)
+
+  ● desconectar › status vira DESCONECTADO após desconectar
+
+    TypeError: Cannot read properties of undefined (reading 'catch')
+
+    [0m [90m 126 |[39m   }
+     [90m 127 |[39m
+    [31m[1m>[22m[39m[90m 128 |[39m   _client[33m.[39minitialize()[33m.[39m[36mcatch[39m((err) [33m=>[39m {
+     [90m     |[39m                       [31m[1m^[22m[39m
+     [90m 129 |[39m     _status    [33m=[39m [32m'DESCONECTADO'[39m
+     [90m 130 |[39m     _qrDataUrl [33m=[39m [36mnull[39m
+     [90m 131 |[39m     console[33m.[39merror([32m'[WhatsApp] Falha ao inicializar cliente:'[39m[33m,[39m err)[0m
+
+      at Object.iniciar (whatsapp/client.js:128:23)
+      at Object.iniciar (tests/unit/whatsapp/client-conexao.test.js:78:7)
+
+  ● desconectar › QR vira null após desconectar
+
+    TypeError: Cannot read properties of undefined (reading 'catch')
+
+    [0m [90m 126 |[39m   }
+     [90m 127 |[39m
+    [31m[1m>[22m[39m[90m 128 |[39m   _client[33m.[39minitialize()[33m.[39m[36mcatch[39m((err) [33m=>[39m {
+     [90m     |[39m                       [31m[1m^[22m[39m
+     [90m 129 |[39m     _status    [33m=[39m [32m'DESCONECTADO'[39m
+     [90m 130 |[39m     _qrDataUrl [33m=[39m [36mnull[39m
+     [90m 131 |[39m     console[33m.[39merror([32m'[WhatsApp] Falha ao inicializar cliente:'[39m[33m,[39m err)[0m
+
+      at Object.iniciar (whatsapp/client.js:128:23)
+      at Object.iniciar (tests/unit/whatsapp/client-conexao.test.js:85:7)
+
+  ● desconectar › getClient() retorna null após desconectar
+
+    TypeError: Cannot read properties of undefined (reading 'catch')
+
+    [0m [90m 126 |[39m   }
+     [90m 127 |[39m
+    [31m[1m>[22m[39m[90m 128 |[39m   _client[33m.[39minitialize()[33m.[39m[36mcatch[39m((err) [33m=>[39m {
+     [90m     |[39m                       [31m[1m^[22m[39m
+     [90m 129 |[39m     _status    [33m=[39m [32m'DESCONECTADO'[39m
+     [90m 130 |[39m     _qrDataUrl [33m=[39m [36mnull[39m
+     [90m 131 |[39m     console[33m.[39merror([32m'[WhatsApp] Falha ao inicializar cliente:'[39m[33m,[39m err)[0m
+
+      at Object.iniciar (whatsapp/client.js:128:23)
+      at Object.iniciar (tests/unit/whatsapp/client-conexao.test.js:92:7)
+
+  ● desconectar › erro no pupBrowser.close() é ignorado — não lança nem trava
+
+    TypeError: Cannot read properties of undefined (reading 'catch')
+
+    [0m [90m 126 |[39m   }
+     [90m 127 |[39m
+    [31m[1m>[22m[39m[90m 128 |[39m   _client[33m.[39minitialize()[33m.[39m[36mcatch[39m((err) [33m=>[39m {
+     [90m     |[39m                       [31m[1m^[22m[39m
+     [90m 129 |[39m     _status    [33m=[39m [32m'DESCONECTADO'[39m
+     [90m 130 |[39m     _qrDataUrl [33m=[39m [36mnull[39m
+     [90m 131 |[39m     console[33m.[39merror([32m'[WhatsApp] Falha ao inicializar cliente:'[39m[33m,[39m err)[0m
+
+      at Object.iniciar (whatsapp/client.js:128:23)
+      at Object.iniciar (tests/unit/whatsapp/client-conexao.test.js:100:7)
+
+  ● reconectar › remove a pasta de sessão quando ela existe
+
+    TypeError: Cannot read properties of undefined (reading 'catch')
+
+    [0m [90m 126 |[39m   }
+     [90m 127 |[39m
+    [31m[1m>[22m[39m[90m 128 |[39m   _client[33m.[39minitialize()[33m.[39m[36mcatch[39m((err) [33m=>[39m {
+     [90m     |[39m                       [31m[1m^[22m[39m
+     [90m 129 |[39m     _status    [33m=[39m [32m'DESCONECTADO'[39m
+     [90m 130 |[39m     _qrDataUrl [33m=[39m [36mnull[39m
+     [90m 131 |[39m     console[33m.[39merror([32m'[WhatsApp] Falha ao inicializar cliente:'[39m[33m,[39m err)[0m
+
+      at Object.iniciar (whatsapp/client.js:128:23)
+      at Object.iniciar (tests/unit/whatsapp/client-conexao.test.js:112:7)
+
+  ● reconectar › não chama rmSync se a pasta não existe
+
+    TypeError: Cannot read properties of undefined (reading 'catch')
+
+    [0m [90m 126 |[39m   }
+     [90m 127 |[39m
+    [31m[1m>[22m[39m[90m 128 |[39m   _client[33m.[39minitialize()[33m.[39m[36mcatch[39m((err) [33m=>[39m {
+     [90m     |[39m                       [31m[1m^[22m[39m
+     [90m 129 |[39m     _status    [33m=[39m [32m'DESCONECTADO'[39m
+     [90m 130 |[39m     _qrDataUrl [33m=[39m [36mnull[39m
+     [90m 131 |[39m     console[33m.[39merror([32m'[WhatsApp] Falha ao inicializar cliente:'[39m[33m,[39m err)[0m
+
+      at Object.iniciar (whatsapp/client.js:128:23)
+      at Object.iniciar (tests/unit/whatsapp/client-conexao.test.js:123:7)
+
+  ● reconectar › erro EBUSY no rmSync é ignorado — reconecta mesmo sem limpar sessão
+
+    TypeError: Cannot read properties of undefined (reading 'catch')
+
+    [0m [90m 126 |[39m   }
+     [90m 127 |[39m
+    [31m[1m>[22m[39m[90m 128 |[39m   _client[33m.[39minitialize()[33m.[39m[36mcatch[39m((err) [33m=>[39m {
+     [90m     |[39m                       [31m[1m^[22m[39m
+     [90m 129 |[39m     _status    [33m=[39m [32m'DESCONECTADO'[39m
+     [90m 130 |[39m     _qrDataUrl [33m=[39m [36mnull[39m
+     [90m 131 |[39m     console[33m.[39merror([32m'[WhatsApp] Falha ao inicializar cliente:'[39m[33m,[39m err)[0m
+
+      at Object.iniciar (whatsapp/client.js:128:23)
+      at Object.iniciar (tests/unit/whatsapp/client-conexao.test.js:132:7)
+
+  ● reconectar › reinicia o cliente após desconectar
+
+    TypeError: Cannot read properties of undefined (reading 'catch')
+
+    [0m [90m 126 |[39m   }
+     [90m 127 |[39m
+    [31m[1m>[22m[39m[90m 128 |[39m   _client[33m.[39minitialize()[33m.[39m[36mcatch[39m((err) [33m=>[39m {
+     [90m     |[39m                       [31m[1m^[22m[39m
+     [90m 129 |[39m     _status    [33m=[39m [32m'DESCONECTADO'[39m
+     [90m 130 |[39m     _qrDataUrl [33m=[39m [36mnull[39m
+     [90m 131 |[39m     console[33m.[39merror([32m'[WhatsApp] Falha ao inicializar cliente:'[39m[33m,[39m err)[0m
+
+      at Object.iniciar (whatsapp/client.js:128:23)
+      at Object.iniciar (tests/unit/whatsapp/client-conexao.test.js:140:7)
+
+  ● reconectar › preserva o handler onMessage ao reconectar
+
+    TypeError: Cannot read properties of undefined (reading 'catch')
+
+    [0m [90m 126 |[39m   }
+     [90m 127 |[39m
+    [31m[1m>[22m[39m[90m 128 |[39m   _client[33m.[39minitialize()[33m.[39m[36mcatch[39m((err) [33m=>[39m {
+     [90m     |[39m                       [31m[1m^[22m[39m
+     [90m 129 |[39m     _status    [33m=[39m [32m'DESCONECTADO'[39m
+     [90m 130 |[39m     _qrDataUrl [33m=[39m [36mnull[39m
+     [90m 131 |[39m     console[33m.[39merror([32m'[WhatsApp] Falha ao inicializar cliente:'[39m[33m,[39m err)[0m
+
+      at Object.iniciar (whatsapp/client.js:128:23)
+      at Object.iniciar (tests/unit/whatsapp/client-conexao.test.js:150:7)
+
+
+Summary of all failing tests
+FAIL tests/unit/whatsapp/client-conexao.test.js
+  ● desconectar › fecha o browser via pupBrowser.close() (não destroy)
+
+    TypeError: Cannot read properties of undefined (reading 'catch')
+
+    [0m [90m 126 |[39m   }
+     [90m 127 |[39m
+    [31m[1m>[22m[39m[90m 128 |[39m   _client[33m.[39minitialize()[33m.[39m[36mcatch[39m((err) [33m=>[39m {
+     [90m     |[39m                       [31m[1m^[22m[39m
+     [90m 129 |[39m     _status    [33m=[39m [32m'DESCONECTADO'[39m
+     [90m 130 |[39m     _qrDataUrl [33m=[39m [36mnull[39m
+     [90m 131 |[39m     console[33m.[39merror([32m'[WhatsApp] Falha ao inicializar cliente:'[39m[33m,[39m err)[0m
+
+      at Object.iniciar (whatsapp/client.js:128:23)
+      at Object.iniciar (tests/unit/whatsapp/client-conexao.test.js:71:7)
+
+  ● desconectar › status vira DESCONECTADO após desconectar
+
+    TypeError: Cannot read properties of undefined (reading 'catch')
+
+    [0m [90m 126 |[39m   }
+     [90m 127 |[39m
+    [31m[1m>[22m[39m[90m 128 |[39m   _client[33m.[39minitialize()[33m.[39m[36mcatch[39m((err) [33m=>[39m {
+     [90m     |[39m                       [31m[1m^[22m[39m
+     [90m 129 |[39m     _status    [33m=[39m [32m'DESCONECTADO'[39m
+     [90m 130 |[39m     _qrDataUrl [33m=[39m [36mnull[39m
+     [90m 131 |[39m     console[33m.[39merror([32m'[WhatsApp] Falha ao inicializar cliente:'[39m[33m,[39m err)[0m
+
+      at Object.iniciar (whatsapp/client.js:128:23)
+      at Object.iniciar (tests/unit/whatsapp/client-conexao.test.js:78:7)
+
+  ● desconectar › QR vira null após desconectar
+
+    TypeError: Cannot read properties of undefined (reading 'catch')
+
+    [0m [90m 126 |[39m   }
+     [90m 127 |[39m
+    [31m[1m>[22m[39m[90m 128 |[39m   _client[33m.[39minitialize()[33m.[39m[36mcatch[39m((err) [33m=>[39m {
+     [90m     |[39m                       [31m[1m^[22m[39m
+     [90m 129 |[39m     _status    [33m=[39m [32m'DESCONECTADO'[39m
+     [90m 130 |[39m     _qrDataUrl [33m=[39m [36mnull[39m
+     [90m 131 |[39m     console[33m.[39merror([32m'[WhatsApp] Falha ao inicializar cliente:'[39m[33m,[39m err)[0m
+
+      at Object.iniciar (whatsapp/client.js:128:23)
+      at Object.iniciar (tests/unit/whatsapp/client-conexao.test.js:85:7)
+
+  ● desconectar › getClient() retorna null após desconectar
+
+    TypeError: Cannot read properties of undefined (reading 'catch')
+
+    [0m [90m 126 |[39m   }
+     [90m 127 |[39m
+    [31m[1m>[22m[39m[90m 128 |[39m   _client[33m.[39minitialize()[33m.[39m[36mcatch[39m((err) [33m=>[39m {
+     [90m     |[39m                       [31m[1m^[22m[39m
+     [90m 129 |[39m     _status    [33m=[39m [32m'DESCONECTADO'[39m
+     [90m 130 |[39m     _qrDataUrl [33m=[39m [36mnull[39m
+     [90m 131 |[39m     console[33m.[39merror([32m'[WhatsApp] Falha ao inicializar cliente:'[39m[33m,[39m err)[0m
+
+      at Object.iniciar (whatsapp/client.js:128:23)
+      at Object.iniciar (tests/unit/whatsapp/client-conexao.test.js:92:7)
+
+  ● desconectar › erro no pupBrowser.close() é ignorado — não lança nem trava
+
+    TypeError: Cannot read properties of undefined (reading 'catch')
+
+    [0m [90m 126 |[39m   }
+     [90m 127 |[39m
+    [31m[1m>[22m[39m[90m 128 |[39m   _client[33m.[39minitialize()[33m.[39m[36mcatch[39m((err) [33m=>[39m {
+     [90m     |[39m                       [31m[1m^[22m[39m
+     [90m 129 |[39m     _status    [33m=[39m [32m'DESCONECTADO'[39m
+     [90m 130 |[39m     _qrDataUrl [33m=[39m [36mnull[39m
+     [90m 131 |[39m     console[33m.[39merror([32m'[WhatsApp] Falha ao inicializar cliente:'[39m[33m,[39m err)[0m
+
+      at Object.iniciar (whatsapp/client.js:128:23)
+      at Object.iniciar (tests/unit/whatsapp/client-conexao.test.js:100:7)
+
+  ● reconectar › remove a pasta de sessão quando ela existe
+
+    TypeError: Cannot read properties of undefined (reading 'catch')
+
+    [0m [90m 126 |[39m   }
+     [90m 127 |[39m
+    [31m[1m>[22m[39m[90m 128 |[39m   _client[33m.[39minitialize()[33m.[39m[36mcatch[39m((err) [33m=>[39m {
+     [90m     |[39m                       [31m[1m^[22m[39m
+     [90m 129 |[39m     _status    [33m=[39m [32m'DESCONECTADO'[39m
+     [90m 130 |[39m     _qrDataUrl [33m=[39m [36mnull[39m
+     [90m 131 |[39m     console[33m.[39merror([32m'[WhatsApp] Falha ao inicializar cliente:'[39m[33m,[39m err)[0m
+
+      at Object.iniciar (whatsapp/client.js:128:23)
+      at Object.iniciar (tests/unit/whatsapp/client-conexao.test.js:112:7)
+
+  ● reconectar › não chama rmSync se a pasta não existe
+
+    TypeError: Cannot read properties of undefined (reading 'catch')
+
+    [0m [90m 126 |[39m   }
+     [90m 127 |[39m
+    [31m[1m>[22m[39m[90m 128 |[39m   _client[33m.[39minitialize()[33m.[39m[36mcatch[39m((err) [33m=>[39m {
+     [90m     |[39m                       [31m[1m^[22m[39m
+     [90m 129 |[39m     _status    [33m=[39m [32m'DESCONECTADO'[39m
+     [90m 130 |[39m     _qrDataUrl [33m=[39m [36mnull[39m
+     [90m 131 |[39m     console[33m.[39merror([32m'[WhatsApp] Falha ao inicializar cliente:'[39m[33m,[39m err)[0m
+
+      at Object.iniciar (whatsapp/client.js:128:23)
+      at Object.iniciar (tests/unit/whatsapp/client-conexao.test.js:123:7)
+
+  ● reconectar › erro EBUSY no rmSync é ignorado — reconecta mesmo sem limpar sessão
+
+    TypeError: Cannot read properties of undefined (reading 'catch')
+
+    [0m [90m 126 |[39m   }
+     [90m 127 |[39m
+    [31m[1m>[22m[39m[90m 128 |[39m   _client[33m.[39minitialize()[33m.[39m[36mcatch[39m((err) [33m=>[39m {
+     [90m     |[39m                       [31m[1m^[22m[39m
+     [90m 129 |[39m     _status    [33m=[39m [32m'DESCONECTADO'[39m
+     [90m 130 |[39m     _qrDataUrl [33m=[39m [36mnull[39m
+     [90m 131 |[39m     console[33m.[39merror([32m'[WhatsApp] Falha ao inicializar cliente:'[39m[33m,[39m err)[0m
+
+      at Object.iniciar (whatsapp/client.js:128:23)
+      at Object.iniciar (tests/unit/whatsapp/client-conexao.test.js:132:7)
+
+  ● reconectar › reinicia o cliente após desconectar
+
+    TypeError: Cannot read properties of undefined (reading 'catch')
+
+    [0m [90m 126 |[39m   }
+     [90m 127 |[39m
+    [31m[1m>[22m[39m[90m 128 |[39m   _client[33m.[39minitialize()[33m.[39m[36mcatch[39m((err) [33m=>[39m {
+     [90m     |[39m                       [31m[1m^[22m[39m
+     [90m 129 |[39m     _status    [33m=[39m [32m'DESCONECTADO'[39m
+     [90m 130 |[39m     _qrDataUrl [33m=[39m [36mnull[39m
+     [90m 131 |[39m     console[33m.[39merror([32m'[WhatsApp] Falha ao inicializar cliente:'[39m[33m,[39m err)[0m
+
+      at Object.iniciar (whatsapp/client.js:128:23)
+      at Object.iniciar (tests/unit/whatsapp/client-conexao.test.js:140:7)
+
+  ● reconectar › preserva o handler onMessage ao reconectar
+
+    TypeError: Cannot read properties of undefined (reading 'catch')
+
+    [0m [90m 126 |[39m   }
+     [90m 127 |[39m
+    [31m[1m>[22m[39m[90m 128 |[39m   _client[33m.[39minitialize()[33m.[39m[36mcatch[39m((err) [33m=>[39m {
+     [90m     |[39m                       [31m[1m^[22m[39m
+     [90m 129 |[39m     _status    [33m=[39m [32m'DESCONECTADO'[39m
+     [90m 130 |[39m     _qrDataUrl [33m=[39m [36mnull[39m
+     [90m 131 |[39m     console[33m.[39merror([32m'[WhatsApp] Falha ao inicializar cliente:'[39m[33m,[39m err)[0m
+
+      at Object.iniciar (whatsapp/client.js:128:23)
+      at Object.iniciar (tests/unit/whatsapp/client-conexao.test.js:150:7)
+
+
+Test Suites: 1 failed, 40 passed, 41 total
+Tests:       10 failed, 649 passed, 659 total
+Snapshots:   0 total
+Time:        9.428 s
+Ran all test suites.

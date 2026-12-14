@@ -246,7 +246,7 @@
 function saudeDashboard(dataInicial) {
   return {
     dataAtual: dataInicial,
-    r: <%- JSON.stringify(resumo) %>,
+    r: <%- safeJson(resumo) %>,
     toastMsg: '', toastClasse: 'bg-success',
 
     mudarData() {
@@ -266,7 +266,7 @@ function saudeDashboard(dataInicial) {
 <% if (medidas && medidas.length > 1) { %>
 <script>
 (function() {
-  const medidas = <%- JSON.stringify(medidas) %>
+  const medidas = <%- safeJson(medidas) %>
   const labels  = medidas.map(m => m.data.slice(0, 10))
   const pesos   = medidas.map(m => m.peso)
   const massas  = medidas.map(m => m.massaMagra)

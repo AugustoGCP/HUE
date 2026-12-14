@@ -385,8 +385,8 @@
 <% if (kpisVariaveis.catEntries.length > 0) { %>
 <script>
 (function () {
-  const labels = <%- JSON.stringify(kpisVariaveis.catEntries.map(([n]) => n)) %>
-  const data   = <%- JSON.stringify(kpisVariaveis.catEntries.map(([,v]) => v)) %>
+  const labels = <%- safeJson(kpisVariaveis.catEntries.map(([n]) => n)) %>
+  const data   = <%- safeJson(kpisVariaveis.catEntries.map(([,v]) => v)) %>
 
   const PALETA = [
     '#4e79a7','#f28e2b','#e15759','#76b7b2','#59a14f',

@@ -12,7 +12,7 @@ module.exports = async () => {
   const page    = await context.newPage()
 
   await page.goto('/login')
-  await page.fill('#email', 'admin@hue.local')
+  await page.fill('#email', 'augusto.gcp@tutamail.com')
   await page.fill('#senha', '***SENHA-REMOVIDA***')
   await page.click('button[type="submit"]')
   await page.waitForURL('**/dashboard')

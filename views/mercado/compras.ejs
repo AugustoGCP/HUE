@@ -359,11 +359,11 @@
   }
 
   window.__hue = {
-    compras:         <%- JSON.stringify(compras) %>,
-    mercados:        <%- JSON.stringify(mercados) %>,
-    produtos:        <%- JSON.stringify(produtos) %>,
-    bancos:          <%- JSON.stringify(bancos) %>,
-    formasPagamento: <%- JSON.stringify(formasPagamento) %>
+    compras:         <%- safeJson(compras) %>,
+    mercados:        <%- safeJson(mercados) %>,
+    produtos:        <%- safeJson(produtos) %>,
+    bancos:          <%- safeJson(bancos) %>,
+    formasPagamento: <%- safeJson(formasPagamento) %>
   }
 
   document.addEventListener('alpine:init', () => {

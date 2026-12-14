@@ -1,9 +1,10 @@
 const { AppError }    = require('../lib/errors')
+const { requireString } = require('../lib/http-fields')
 const BancosService   = require('../services/bancos.service')
 
 async function criar(req, res) {
-  const nome = (req.body.nome || '').trim()
   try {
+    const nome = requireString(req.body.nome, 'Nome')
     const banco = await BancosService.criar(nome)
     res.status(201).json(banco)
   } catch (e) {
@@ -15,8 +16,8 @@ async function criar(req, res) {
 
 async function atualizar(req, res) {
   const id   = parseInt(req.params.id)
-  const nome = (req.body.nome || '').trim()
   try {
+    const nome = requireString(req.body.nome, 'Nome')
     const banco = await BancosService.atualizar(id, nome)
     res.json(banco)
   } catch (e) {

@@ -284,8 +284,8 @@
   }
 
   window.__hue = {
-    itens:    <%- JSON.stringify(itens) %>,
-    produtos: <%- JSON.stringify(produtos) %>
+    itens:    <%- safeJson(itens) %>,
+    produtos: <%- safeJson(produtos) %>
   }
 
   document.addEventListener('alpine:init', () => {

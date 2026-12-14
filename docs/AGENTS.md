@@ -6,7 +6,7 @@
 
 ## 0. Como usar este template
 
-1. Copie esta pasta (`harness/`) para a raiz do novo projeto (ou mescle com o que já existe).
+1. Este template vive direto em `docs/` na raiz do projeto (sem pasta wrapper própria) — para reaproveitar em outro projeto, copie o conteúdo de `docs/` (`AGENTS.md`, `CLAUDE.md`, `specs/`, `skills/`, `architecture.md`, `plans/`, `lessons/`) para a raiz do novo projeto.
 2. Preencha `specs/constitution/README.md` com os princípios arquiteturais reais do projeto.
 3. Preencha `docs/architecture.md` com o mapa de camadas real.
 4. Mantenha (ou apague, se preferir) `specs/_exemplo-feature/` — ela existe só como modelo de referência. Nunca a trate como spec de uma feature real.
@@ -45,11 +45,12 @@ Passo a passo real:
 - Referencia o(s) requisito(s) EARS que atende (ex: `REQ-3`).
 - Se uma task não cabe em ~30 min de trabalho focado, quebre em duas.
 
-## 3. Harness: skills e docs vivos
+## 3. Documentação viva: skills, arquitetura, planos e lições
 
 - `docs/skills/*.md` — procedimentos para tarefas recorrentes (ex: criar endpoint REST, escrever migration Prisma). **Leia o skill correspondente antes de implementar**, mesmo já conhecendo o padrão — eles capturam decisões e armadilhas específicas deste projeto que não estão no código.
 - `docs/architecture.md` — mapa de camadas e decisões arquiteturais (ADR-lite). Consulte antes de propor uma mudança estrutural; atualize depois de fazer uma.
 - `docs/plans/` — planos maiores que atravessam várias features/specs (roadmap, migrações grandes). Não é o lugar para a spec de uma feature individual — isso é `specs/`.
+- `docs/lessons/` — erros já encontrados e suas causas raiz. Ver seção 6 — leitura e escrita aqui são **obrigatórias**, não opcionais.
 
 ## 4. Definição de pronto (Definition of Done)
 
@@ -61,12 +62,26 @@ Uma task/feature só está pronta quando:
 - [ ] `validation.md` tem todos os critérios marcados.
 - [ ] Nenhum item de "O que nunca fazer" foi violado.
 - [ ] Documentação (`docs/architecture.md` e/ou `docs/skills/`) atualizada se um padrão novo surgiu.
+- [ ] Todo erro real encontrado durante a task (bug, regressão, suposição errada, falha de teste com causa não óbvia) foi documentado em `docs/lessons/` — ver seção 6.
 
-## 5. O que NUNCA fazer
+## 5. Lições aprendidas (`docs/lessons/`) — documentação obrigatória de erros
+
+**Todo erro encontrado durante o desenvolvimento deve ser documentado em `docs/lessons/` antes de ser esquecido — não depois "se sobrar tempo".** O objetivo é que o mesmo erro nunca precise ser redescoberto do zero por outra sessão ou outra pessoa.
+
+O que conta como "erro" para este fim: um bug que você mesmo introduziu e teve que corrigir, uma suposição que parecia óbvia e se mostrou errada na prática, uma regressão causada por uma mudança aparentemente não relacionada, ou uma falha de teste cuja causa raiz não era trivial de adivinhar. Não é necessário para erros de digitação óbvios corrigidos na hora.
+
+Processo:
+
+1. **Antes** de investigar um erro do zero, procure em `docs/lessons/` — ele pode já estar documentado.
+2. Ao encontrar e corrigir um erro novo, crie um arquivo em `docs/lessons/` seguindo o template em `docs/lessons/README.md`.
+3. Isso vale tanto para erros no código do produto quanto para erros nos próprios testes (unit, integração, e2e) e na infraestrutura/configuração.
+
+## 6. O que NUNCA fazer
 
 - Nunca escrever código de produção sem spec aprovada — nem "só um teste rápido", nem "é óbvio". Se parece óbvio, a spec é rápida de escrever.
 - Nunca editar `specs/_exemplo-feature/` como se fosse uma feature real — é só referência.
 - Nunca marcar `Status: Aprovado` em nome do usuário. Só o usuário aprova.
 - Nunca colocar regra de negócio específica do produto neste arquivo — isso vai no `CLAUDE.md` do projeto real.
+- Nunca deixar um erro investigado sem registrar a lição em `docs/lessons/` (seção 5).
 
 Regras específicas do domínio/stack do projeto: ver `CLAUDE.md` na raiz do repositório do projeto real.

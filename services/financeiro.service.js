@@ -161,6 +161,14 @@ async function excluirMovimentacao(id) {
       where: { movimentacaoId: id, deletadoEm: null },
       data:  { deletadoEm: new Date() }
     })
+
+    // Reverte o status da conta vinculada (a baixa está sendo desfeita)
+    if (mov.contaFixaId != null) {
+      await tx.contaFixa.update({ where: { id: mov.contaFixaId }, data: { status: 'PENDENTE' } })
+    }
+    if (mov.contaVariavelId != null) {
+      await tx.contaVariavel.update({ where: { id: mov.contaVariavelId }, data: { status: 'PENDENTE' } })
+    }
   })
 
   const novoSaldo = await _saldoBanco(mov.bancoId)

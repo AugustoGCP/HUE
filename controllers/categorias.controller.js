@@ -1,9 +1,10 @@
 const { AppError }         = require('../lib/errors')
+const { requireString }    = require('../lib/http-fields')
 const CategoriasService    = require('../services/categorias.service')
 
 async function criar(req, res) {
-  const nome = (req.body.nome || '').trim()
   try {
+    const nome = requireString(req.body.nome, 'Nome')
     const categoria = await CategoriasService.criar(nome)
     res.status(201).json(categoria)
   } catch (e) {
@@ -15,9 +16,9 @@ async function criar(req, res) {
 
 async function atualizar(req, res) {
   const id   = parseInt(req.params.id)
-  const nome = (req.body.nome || '').trim()
   if (isNaN(id)) return res.status(400).json({ erro: 'ID inválido.' })
   try {
+    const nome = requireString(req.body.nome, 'Nome')
     const categoria = await CategoriasService.atualizar(id, nome)
     res.json(categoria)
   } catch (e) {

@@ -3,8 +3,11 @@ node_modules
 .env
 .env.homolog
 
-CLAUDE.md
+/CLAUDE.md
 history_conversation.md
+
+# Resultados de pentest (achados de vulnerabilidade/exploração) — nunca versionar
+/pentest-swarm-results
 
 /generated/prisma
 

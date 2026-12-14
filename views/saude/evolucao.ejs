@@ -300,8 +300,8 @@
 const _csrf = document.querySelector('meta[name="csrf-token"]').content
 
 window.__hueEvolucao = {
-  medidas: <%- JSON.stringify(medidas) %>,
-  meta:    <%- JSON.stringify(meta) %>
+  medidas: <%- safeJson(medidas) %>,
+  meta:    <%- safeJson(meta) %>
 }
 
 function saudeEvolucao() {

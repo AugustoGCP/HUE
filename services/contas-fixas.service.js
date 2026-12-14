@@ -123,7 +123,10 @@ async function atualizar(id, { descricao, valor, vencimento, recorrencia, catego
 
   const catId = categoriaId ? (parseInt(categoriaId) || null) : null
 
+  // Status pode ser editado manualmente (ex.: VENCIDO), mas PAGO nunca —
+  // marcar como paga exige dar baixa (que gera o DEBITO e checa saldo).
   if (status && !STATUS_VALIDOS.includes(status)) throw new ValidationError('Status inválido.')
+  if (status === 'PAGO') throw new ValidationError('Para marcar como paga, dê baixa na conta.')
 
   try {
     return await prisma.contaFixa.update({

@@ -13,9 +13,9 @@ router.get('/api/cartoes/:id/fatura',          CartoesController.getFatura)
 router.post('/api/cartoes/:id/lancamentos',    csrfMiddleware, CartoesController.adicionarLancamento)
 router.delete('/api/cartoes/lancamentos/:id',  csrfMiddleware, CartoesController.removerLancamento)
 
-router.post('/api/receitas/:id/lancar',           FinanceiroController.lancarReceita)
-router.delete('/api/movimentacoes/:id',           FinanceiroController.excluirMovimentacao)
-router.put('/api/contas-bancarias/:id/conciliar', FinanceiroController.conciliarConta)
+router.post('/api/receitas/:id/lancar',           csrfMiddleware, FinanceiroController.lancarReceita)
+router.delete('/api/movimentacoes/:id',           csrfMiddleware, FinanceiroController.excluirMovimentacao)
+router.put('/api/contas-bancarias/:id/conciliar', csrfMiddleware, FinanceiroController.conciliarConta)
 
 router.post('/api/contas-fixas',              csrfMiddleware, FinanceiroController.criarContaFixa)
 router.put('/api/contas-fixas/:id',           csrfMiddleware, FinanceiroController.atualizarContaFixa)

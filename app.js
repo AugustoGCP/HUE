@@ -10,6 +10,12 @@ const { requireAuth }   = require('./middleware/auth')
 
 const app = express()
 
+// Render (e qualquer PaaS atrás de proxy/load balancer) termina o TLS antes do Node
+// e repassa a requisição via HTTP interno com X-Forwarded-For/Proto. Sem isso, req.ip
+// no middleware/auth.js (fingerprint de sessão) veria sempre o IP do proxy, não o do
+// cliente real — podendo deslogar usuários à toa se o proxy variar entre requisições.
+app.set('trust proxy', 1)
+
 // ─── Segurança — Headers HTTP ─────────────────────────────────────────────────
 app.use(helmet({
   contentSecurityPolicy: {
@@ -70,6 +76,7 @@ app.use(express.static(path.join(__dirname, 'public')))
 app.use((req, res, next) => {
   res.locals.usuarioNome = req.session.usuarioNome || null
   res.locals.csrfToken   = generateToken(req)      // token CSRF para forms e AJAX
+  res.locals.safeJson    = require('./lib/safe-json').safeJsonForScript // serializador JSON seguro p/ <script>
   next()
 })
 
@@ -91,6 +98,11 @@ app.use('/mercado',    requireAuth, mercadoRouter)
 app.use('/cadastro',   requireAuth, cadastroRouter)
 app.use('/sistema',    requireAuth, sistemaRouter)
 app.use('/saude',      requireAuth, saudeRouter)
+
+// ─── Tratamento de erro central ───────────────────────────────────────────────
+// Deve vir DEPOIS de todas as rotas para capturar erros propagados (incluindo
+// JSON malformado do body-parser). Nunca vaza stack trace ao cliente.
+app.use(require('./middleware/error-handler').errorHandler)
 
 // ─── Start ────────────────────────────────────────────────────────────────────
 const PORT = process.env.PORT || 3000

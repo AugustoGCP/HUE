@@ -17,15 +17,22 @@ const mockPrisma = {
 }
 jest.mock('../../../lib/prisma', () => mockPrisma)
 
-const request = require('supertest')
-const express = require('express')
-const path    = require('path')
+const request           = require('supertest')
+const express           = require('express')
+const path              = require('path')
+const { generateToken } = require('../../../lib/csrf')
+
+const TEST_CSRF_SECRET = 'hue-unit-contasbanc-csrf-secret-fixo-123456789012345678901234567890'
 
 function makeApp() {
   const app = express()
   app.use(express.json())
   app.use(express.urlencoded({ extended: false }))
-  app.use((req, _res, next) => { req.session = { usuarioId: 1 }; next() })
+  app.use((req, _res, next) => {
+    req.session = { usuarioId: 1, csrfSecret: TEST_CSRF_SECRET }
+    if (!req.headers['x-csrf-token']) req.headers['x-csrf-token'] = generateToken(req)
+    next()
+  })
   app.set('view engine', 'ejs')
   app.set('views', path.join(__dirname, '../../../views'))
   app.locals.usuarioNome = 'Teste'

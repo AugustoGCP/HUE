@@ -55,7 +55,9 @@ async function atualizar(id, { descricao, valor, data, bancoId, categoriaId, sta
 
   const catId = categoriaId ? (parseInt(categoriaId) || null) : null
 
+  // Status editável, exceto PAGO — marcar como paga exige dar baixa (gera DEBITO).
   if (status && !STATUS_VALIDOS.includes(status)) throw new ValidationError('Status inválido.')
+  if (status === 'PAGO') throw new ValidationError('Para marcar como paga, dê baixa na conta.')
 
   try {
     return await prisma.contaVariavel.update({

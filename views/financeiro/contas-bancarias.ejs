@@ -462,7 +462,7 @@
     bootstrap.Toast.getOrCreateInstance(el, { delay: 4000 }).show()
   }
 
-  window.__hue = { bancos: <%- JSON.stringify(bancos) %> }
+  window.__hue = { bancos: <%- safeJson(bancos) %> }
 
   document.addEventListener('alpine:init', () => {
     Alpine.data('contasBancarias', () => ({

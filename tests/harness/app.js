@@ -40,6 +40,7 @@ function createTestApp(routes = []) {
     }
     res.locals.csrfToken   = generateToken(req)
     res.locals.usuarioNome = 'Teste'
+    res.locals.safeJson    = require('../../lib/safe-json').safeJsonForScript
     next()
   })
 

@@ -25,6 +25,7 @@ const mockPrisma = {
   mercado:       { findUnique: jest.fn() },
   banco:         { findFirst: jest.fn() },
   compra:        { findMany: jest.fn(), findUnique: jest.fn() },
+  movimentacao:  { findMany: jest.fn() },
   $transaction:  jest.fn(fn => fn(mockTx))
 }
 jest.mock('../../../lib/prisma', () => mockPrisma)
@@ -83,7 +84,11 @@ const ITENS_VALIDOS = [
 
 let app
 beforeAll(() => { app = makeApp() })
-beforeEach(() => jest.clearAllMocks())
+beforeEach(() => {
+  jest.clearAllMocks()
+  // Saldo amplo por padrão — o caso de saldo insuficiente é coberto em compras-overdraft.test.js
+  mockPrisma.movimentacao.findMany.mockResolvedValue([{ tipo: 'CREDITO', valor: 100000 }])
+})
 
 // ─── POST /mercado/api/compras ────────────────────────────────────────────────
 
