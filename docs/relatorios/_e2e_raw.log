@@ -1,128 +1,128 @@
-◇ injected env (5) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
-◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
-◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
-◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+◇ injected env (5) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+◇ injected env (0) from .env // tip: ⌘ enable debugging { debug: true }
+◇ injected env (0) from .env // tip: ⌘ suppress logs { quiet: true }
+◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
 
 Running 114 tests using 1 worker
 
-◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
-  ✓    1 tests\e2e\bancos.spec.js:90:3 › CRUD Bancos › cria um novo banco e exibe na tabela (1.7s)
-  ✓    2 tests\e2e\bancos.spec.js:99:3 › CRUD Bancos › exibe erro ao tentar criar banco com nome vazio (507ms)
-  ✓    3 tests\e2e\bancos.spec.js:105:3 › CRUD Bancos › exibe erro ao criar banco com nome duplicado (1.2s)
-  ✓    4 tests\e2e\bancos.spec.js:121:3 › CRUD Bancos › edita nome do banco via modal (2.0s)
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+  ✓    1 tests\e2e\bancos.spec.js:90:3 › CRUD Bancos › cria um novo banco e exibe na tabela (1.6s)
+  ✓    2 tests\e2e\bancos.spec.js:99:3 › CRUD Bancos › exibe erro ao tentar criar banco com nome vazio (607ms)
+  ✓    3 tests\e2e\bancos.spec.js:105:3 › CRUD Bancos › exibe erro ao criar banco com nome duplicado (1.4s)
+  ✓    4 tests\e2e\bancos.spec.js:121:3 › CRUD Bancos › edita nome do banco via modal (2.5s)
   ✓    5 tests\e2e\bancos.spec.js:149:3 › CRUD Bancos › exclui banco via modal de confirmação e remove da tabela (1.9s)
-  ✓    6 tests\e2e\bancos.spec.js:169:3 › CRUD Bancos › modal de exclusão exibe nome do banco correto e cancela sem excluir (2.1s)
-  ✓    7 tests\e2e\cadastro-financeiro.spec.js:52:3 › Cadastro Financeiro — sem erros JS › aba Bancos carrega sem erros JS ou DataTables (903ms)
-  ✓    8 tests\e2e\cadastro-financeiro.spec.js:60:3 › Cadastro Financeiro — sem erros JS › aba Categorias carrega sem erros JS ou DataTables (1.3s)
-  ✓    9 tests\e2e\cadastro-financeiro.spec.js:68:3 › Cadastro Financeiro — sem erros JS › aba Receitas carrega sem erros JS ou DataTables (1.3s)
-  ✓   10 tests\e2e\cadastro-financeiro.spec.js:76:3 › Cadastro Financeiro — sem erros JS › aba Formas de Pagamento carrega sem erros JS ou DataTables (1.3s)
+  ✓    6 tests\e2e\bancos.spec.js:169:3 › CRUD Bancos › modal de exclusão exibe nome do banco correto e cancela sem excluir (2.2s)
+  ✓    7 tests\e2e\cadastro-financeiro.spec.js:52:3 › Cadastro Financeiro — sem erros JS › aba Bancos carrega sem erros JS ou DataTables (1.1s)
+  ✓    8 tests\e2e\cadastro-financeiro.spec.js:60:3 › Cadastro Financeiro — sem erros JS › aba Categorias carrega sem erros JS ou DataTables (1.4s)
+  ✓    9 tests\e2e\cadastro-financeiro.spec.js:68:3 › Cadastro Financeiro — sem erros JS › aba Receitas carrega sem erros JS ou DataTables (2.4s)
+  ✓   10 tests\e2e\cadastro-financeiro.spec.js:76:3 › Cadastro Financeiro — sem erros JS › aba Formas de Pagamento carrega sem erros JS ou DataTables (1.4s)
   ✓   11 tests\e2e\cadastro-financeiro.spec.js:84:3 › Cadastro Financeiro — sem erros JS › aba Cartões carrega sem erros JS ou DataTables (1.4s)
-  ✓   12 tests\e2e\cadastro-financeiro.spec.js:97:3 › Aba Bancos › cria banco e aparece na tabela sem recarregar (1.2s)
+  ✓   12 tests\e2e\cadastro-financeiro.spec.js:97:3 › Aba Bancos › cria banco e aparece na tabela sem recarregar (1.1s)
   ✓   13 tests\e2e\cadastro-financeiro.spec.js:119:3 › Aba Bancos › edita banco via modal sem recarregar (2.2s)
-  ✓   14 tests\e2e\cadastro-financeiro.spec.js:152:3 › Aba Bancos › exclui banco via modal (2.1s)
-  ✓   15 tests\e2e\cadastro-financeiro.spec.js:182:3 › Aba Categorias — sem conflito DataTables › tabela NÃO tem wrapper DataTables (datatables_wrapper) (2.3s)
-  ✘   16 tests\e2e\cadastro-financeiro.spec.js:192:3 › Aba Categorias — sem conflito DataTables › filtro Alpine.js funciona após criar categoria (reatividade sem DataTables) (1.6s)
-  ✓   17 tests\e2e\cadastro-financeiro.spec.js:226:3 › Aba Categorias — sem conflito DataTables › contagem de linhas é correta após criar via Alpine.js (sem DataTables paginando) (3.5s)
-  ✓   18 tests\e2e\cadastro-financeiro.spec.js:270:3 › Aba Formas de Pagamento › cria forma de pagamento e aparece na tabela (1.5s)
+  ✓   14 tests\e2e\cadastro-financeiro.spec.js:152:3 › Aba Bancos › exclui banco via modal (2.3s)
+  ✓   15 tests\e2e\cadastro-financeiro.spec.js:182:3 › Aba Categorias — sem conflito DataTables › tabela NÃO tem wrapper DataTables (datatables_wrapper) (1.5s)
+  ✘   16 tests\e2e\cadastro-financeiro.spec.js:192:3 › Aba Categorias — sem conflito DataTables › filtro Alpine.js funciona após criar categoria (reatividade sem DataTables) (1.5s)
+  ✓   17 tests\e2e\cadastro-financeiro.spec.js:226:3 › Aba Categorias — sem conflito DataTables › contagem de linhas é correta após criar via Alpine.js (sem DataTables paginando) (2.8s)
+  ✓   18 tests\e2e\cadastro-financeiro.spec.js:270:3 › Aba Formas de Pagamento › cria forma de pagamento e aparece na tabela (1.4s)
   ✘   19 tests\e2e\cadastro-financeiro.spec.js:298:3 › Aba Cartões › cria cartão e aparece na tabela (30.1s)
-  ✓   20 tests\e2e\cartoes.spec.js:88:3 › Cartões de Crédito › página carrega sem erros JavaScript no console (959ms)
-  ✓   21 tests\e2e\cartoes.spec.js:108:3 › Cartões de Crédito › card do cartão aparece na página (977ms)
-  ✓   22 tests\e2e\cartoes.spec.js:118:3 › Cartões de Crédito › clicar no card exibe o painel de lançamentos (988ms)
-  ✓   23 tests\e2e\cartoes.spec.js:136:3 › Cartões de Crédito › card selecionado recebe borda azul (1.0s)
-  ✓   24 tests\e2e\cartoes.spec.js:149:3 › Cartões de Crédito › botão Novo Lançamento abre o modal (1.4s)
-  ✓   25 tests\e2e\cartoes.spec.js:162:3 › Cartões de Crédito › criar lançamento RECORRENTE aparece na tabela (1.9s)
-  ✓   26 tests\e2e\cartoes.spec.js:187:3 › Cartões de Crédito › tipo PARCELADO exibe campo de número de parcelas (1.4s)
-  ✓   27 tests\e2e\cartoes.spec.js:205:3 › Cartões de Crédito › criar lançamento PARCELADO aparece na tabela com Nx (1.9s)
-  ✓   28 tests\e2e\cartoes.spec.js:225:3 › Cartões de Crédito › fatura do card atualiza após criar lançamento (1.9s)
-  ✓   29 tests\e2e\cartoes.spec.js:247:3 › Cartões de Crédito › excluir lançamento remove da tabela (1.9s)
-  ✓   30 tests\e2e\cartoes.spec.js:274:3 › Cartões de Crédito › cartão aparece na tab Cartões do Cadastro Financeiro (1.2s)
-  ✓   31 tests\e2e\cartoes.spec.js:279:3 › Cartões de Crédito › excluir cartão remove da lista (3.9s)
-  ✓   32 tests\e2e\categorias.spec.js:63:3 › CRUD Categorias › cria nova categoria e exibe na tabela (1.2s)
-  ✓   33 tests\e2e\categorias.spec.js:72:3 › CRUD Categorias › campo nome é obrigatório (required no HTML) (653ms)
-  ✓   34 tests\e2e\categorias.spec.js:78:3 › CRUD Categorias › exibe erro toast ao criar categoria com nome duplicado (1.4s)
-  ✓   35 tests\e2e\categorias.spec.js:94:3 › CRUD Categorias › filtro de busca exibe apenas categorias correspondentes (2.0s)
-  ✓   36 tests\e2e\categorias.spec.js:111:3 › CRUD Categorias › edita nome da categoria via modal (2.1s)
-  ✓   37 tests\e2e\categorias.spec.js:134:3 › CRUD Categorias › edição com nome duplicado exibe toast de erro e mantém modal aberto (2.4s)
-  ✓   38 tests\e2e\categorias.spec.js:160:3 › CRUD Categorias › exclui categoria via modal de confirmação e remove da tabela (1.9s)
-  ✓   39 tests\e2e\categorias.spec.js:180:3 › CRUD Categorias › modal de exclusão exibe nome correto e cancela sem excluir (2.0s)
-  ✓   40 tests\e2e\categorias.spec.js:201:3 › CRUD Categorias › tabela exibe mensagem quando filtro não encontra resultado (584ms)
-  ✘   41 tests\e2e\compras.spec.js:105:3 › Compras › lança uma nova compra e exibe na tabela (6.3s)
-  ✓   42 tests\e2e\compras.spec.js:143:3 › Compras › editar item no modal — altera qtd/preço e volta para compra (3.0s)
+  ✓   20 tests\e2e\cartoes.spec.js:88:3 › Cartões de Crédito › página carrega sem erros JavaScript no console (1.1s)
+  ✓   21 tests\e2e\cartoes.spec.js:108:3 › Cartões de Crédito › card do cartão aparece na página (1.2s)
+  ✓   22 tests\e2e\cartoes.spec.js:118:3 › Cartões de Crédito › clicar no card exibe o painel de lançamentos (1.1s)
+  ✓   23 tests\e2e\cartoes.spec.js:136:3 › Cartões de Crédito › card selecionado recebe borda azul (1.1s)
+  ✓   24 tests\e2e\cartoes.spec.js:149:3 › Cartões de Crédito › botão Novo Lançamento abre o modal (1.5s)
+  ✓   25 tests\e2e\cartoes.spec.js:162:3 › Cartões de Crédito › criar lançamento RECORRENTE aparece na tabela (2.0s)
+  ✓   26 tests\e2e\cartoes.spec.js:187:3 › Cartões de Crédito › tipo PARCELADO exibe campo de número de parcelas (1.5s)
+  ✓   27 tests\e2e\cartoes.spec.js:205:3 › Cartões de Crédito › criar lançamento PARCELADO aparece na tabela com Nx (2.0s)
+  ✓   28 tests\e2e\cartoes.spec.js:225:3 › Cartões de Crédito › fatura do card atualiza após criar lançamento (2.0s)
+  ✓   29 tests\e2e\cartoes.spec.js:247:3 › Cartões de Crédito › excluir lançamento remove da tabela (2.1s)
+  ✓   30 tests\e2e\cartoes.spec.js:274:3 › Cartões de Crédito › cartão aparece na tab Cartões do Cadastro Financeiro (1.3s)
+  ✓   31 tests\e2e\cartoes.spec.js:279:3 › Cartões de Crédito › excluir cartão remove da lista (2.9s)
+  ✓   32 tests\e2e\categorias.spec.js:63:3 › CRUD Categorias › cria nova categoria e exibe na tabela (1.3s)
+  ✓   33 tests\e2e\categorias.spec.js:72:3 › CRUD Categorias › campo nome é obrigatório (required no HTML) (599ms)
+  ✓   34 tests\e2e\categorias.spec.js:78:3 › CRUD Categorias › exibe erro toast ao criar categoria com nome duplicado (1.5s)
+  ✓   35 tests\e2e\categorias.spec.js:94:3 › CRUD Categorias › filtro de busca exibe apenas categorias correspondentes (2.8s)
+  ✓   36 tests\e2e\categorias.spec.js:111:3 › CRUD Categorias › edita nome da categoria via modal (2.2s)
+  ✓   37 tests\e2e\categorias.spec.js:134:3 › CRUD Categorias › edição com nome duplicado exibe toast de erro e mantém modal aberto (2.5s)
+  ✓   38 tests\e2e\categorias.spec.js:160:3 › CRUD Categorias › exclui categoria via modal de confirmação e remove da tabela (2.0s)
+  ✓   39 tests\e2e\categorias.spec.js:180:3 › CRUD Categorias › modal de exclusão exibe nome correto e cancela sem excluir (2.2s)
+  ✓   40 tests\e2e\categorias.spec.js:201:3 › CRUD Categorias › tabela exibe mensagem quando filtro não encontra resultado (1.6s)
+  ✘   41 tests\e2e\compras.spec.js:105:3 › Compras › lança uma nova compra e exibe na tabela (6.6s)
+  ✓   42 tests\e2e\compras.spec.js:143:3 › Compras › editar item no modal — altera qtd/preço e volta para compra (3.2s)
   ✘   43 tests\e2e\compras.spec.js:179:3 › Compras › ver itens — abre modal com detalhes da compra (30.1s)
   ✘   44 tests\e2e\compras.spec.js:194:3 › Compras › excluir — remove compra da lista (30.1s)
-  ✓   45 tests\e2e\contas-bancarias.spec.js:94:3 › Contas Bancárias › página carrega e exibe o card do banco (529ms)
-  ✓   46 tests\e2e\contas-bancarias.spec.js:101:3 › Contas Bancárias › saldo inicial zero exibe text-success (550ms)
-  ✓   47 tests\e2e\contas-bancarias.spec.js:108:3 › Contas Bancárias › card exibe a receita configurada com botão de lançar (509ms)
-  ✓   48 tests\e2e\contas-bancarias.spec.js:117:3 › Contas Bancárias › modal de lançamento abre com valor pré-preenchido (918ms)
-  ✘   49 tests\e2e\contas-bancarias.spec.js:127:3 › Contas Bancárias › confirmar lançamento atualiza saldo no card e exibe toast (6.2s)
-  ✓   50 tests\e2e\contas-bancarias.spec.js:153:3 › Contas Bancárias › lançamento com valor zero exibe erro de validação (1.1s)
-  ✓   51 tests\e2e\contas-bancarias.spec.js:168:3 › Contas Bancárias › modal de conciliação abre ao clicar no botão do card (960ms)
-  ✘   52 tests\e2e\contas-bancarias.spec.js:178:3 › Contas Bancárias › confirmar conciliação exibe badge Divergência quando saldoReal ≠ saldo sistema (7.1s)
-  ✘   53 tests\e2e\contas-bancarias.spec.js:194:3 › Contas Bancárias › conciliação com saldoReal igual ao saldo exibe badge Conciliado (6.1s)
+  ✓   45 tests\e2e\contas-bancarias.spec.js:94:3 › Contas Bancárias › página carrega e exibe o card do banco (634ms)
+  ✓   46 tests\e2e\contas-bancarias.spec.js:101:3 › Contas Bancárias › saldo inicial zero exibe text-success (708ms)
+  ✓   47 tests\e2e\contas-bancarias.spec.js:108:3 › Contas Bancárias › card exibe a receita configurada com botão de lançar (639ms)
+  ✓   48 tests\e2e\contas-bancarias.spec.js:117:3 › Contas Bancárias › modal de lançamento abre com valor pré-preenchido (1.2s)
+  ✘   49 tests\e2e\contas-bancarias.spec.js:127:3 › Contas Bancárias › confirmar lançamento atualiza saldo no card e exibe toast (6.5s)
+  ✓   50 tests\e2e\contas-bancarias.spec.js:153:3 › Contas Bancárias › lançamento com valor zero exibe erro de validação (1.2s)
+  ✓   51 tests\e2e\contas-bancarias.spec.js:168:3 › Contas Bancárias › modal de conciliação abre ao clicar no botão do card (1.2s)
+  ✘   52 tests\e2e\contas-bancarias.spec.js:178:3 › Contas Bancárias › confirmar conciliação exibe badge Divergência quando saldoReal ≠ saldo sistema (6.4s)
+  ✘   53 tests\e2e\contas-bancarias.spec.js:194:3 › Contas Bancárias › conciliação com saldoReal igual ao saldo exibe badge Conciliado (6.3s)
   ✓   54 tests\e2e\contas-bancarias.spec.js:215:3 › Contas Bancárias › conciliação sem banco selecionado exibe toast de aviso (1.1s)
   ✘   55 tests\e2e\contas-bancarias.spec.js:231:3 › Contas Bancárias › excluir movimentação remove a linha da tabela e reduz o saldo (6.1s)
-  ✘   56 tests\e2e\contas-bancarias.spec.js:274:3 › Contas Bancárias › excluir movimentação faz a receita MENSAL reaparecer no card (7.2s)
-  ✓   57 tests\e2e\despenca.spec.js:117:3 › Despença › adiciona item à despença e exibe na tabela (1.3s)
-  ✓   58 tests\e2e\despenca.spec.js:130:3 › Despença › somar — adicionar produto já existente soma a quantidade (1.4s)
-  ✓   59 tests\e2e\despenca.spec.js:163:3 › Despença › subtrair — diminui quantidade do item (1.4s)
-  ✓   60 tests\e2e\despenca.spec.js:186:3 › Despença › editar — altera qtdAtual, qtdMinima e unidade (1.5s)
-  ✓   61 tests\e2e\despenca.spec.js:212:3 › Despença › excluir — remove item da lista (1.3s)
-  ✓   62 tests\e2e\despenca.spec.js:234:3 › Despença › filtro — busca por nome filtra a tabela (757ms)
-◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
-  ✓   63 tests\e2e\login.spec.js:26:3 › Acesso não autenticado › /dashboard sem sessão redireciona para /login (321ms)
-  ✓   64 tests\e2e\login.spec.js:31:3 › Acesso não autenticado › /financeiro/contas-bancarias sem sessão redireciona para /login (311ms)
-  ✓   65 tests\e2e\login.spec.js:36:3 › Acesso não autenticado › /cadastro/financeiro sem sessão redireciona para /login (304ms)
-  ✓   66 tests\e2e\login.spec.js:41:3 › Acesso não autenticado › página de login renderiza campos obrigatórios (321ms)
-  ✓   67 tests\e2e\login.spec.js:48:3 › Acesso não autenticado › formulário de login contém campo CSRF oculto (311ms)
-  ✓   68 tests\e2e\login.spec.js:56:3 › Acesso não autenticado › token CSRF do formulário de login é único por sessão (633ms)
-  ✓   69 tests\e2e\login.spec.js:75:3 › Acesso não autenticado › login com credenciais inválidas exibe mensagem de erro genérica (744ms)
-  ✘   70 tests\e2e\login.spec.js:89:3 › Acesso não autenticado › login com senha errada decrementa tentativas restantes (5.7s)
-◇ injected env (0) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
-  ✓   71 tests\e2e\login.spec.js:100:3 › Acesso não autenticado › login com credenciais válidas redireciona para /dashboard (1.0s)
-  ✓   72 tests\e2e\login.spec.js:108:3 › Acesso não autenticado › /login com sessão ativa redireciona para /dashboard (já autenticado) (1.1s)
-  ✓   73 tests\e2e\login.spec.js:125:3 › Sessão autenticada › página protegida contém meta tag csrf-token (470ms)
-  ✓   74 tests\e2e\login.spec.js:133:3 › Sessão autenticada › /cadastro/financeiro contém meta tag csrf-token (424ms)
-  ✓   75 tests\e2e\login.spec.js:139:3 › Sessão autenticada › AJAX sem token CSRF retorna 403 (429ms)
-  ✓   76 tests\e2e\login.spec.js:155:3 › Sessão autenticada › AJAX com token CSRF válido não retorna 403 (451ms)
-  ✓   77 tests\e2e\login.spec.js:197:3 › Logout › logout redireciona para /login (1.0s)
-  ✓   78 tests\e2e\login.spec.js:203:3 › Logout › após logout /dashboard redireciona para /login (1.1s)
-  ✓   79 tests\e2e\mercados-produtos.spec.js:69:3 › CRUD Mercados › cria um novo mercado e exibe na tabela (932ms)
-  ✓   80 tests\e2e\mercados-produtos.spec.js:82:3 › CRUD Mercados › campo nome é required — não submete vazio (524ms)
-  ✓   81 tests\e2e\mercados-produtos.spec.js:87:3 › CRUD Mercados › exibe erro ao criar mercado com nome duplicado (921ms)
+  ✘   56 tests\e2e\contas-bancarias.spec.js:274:3 › Contas Bancárias › excluir movimentação faz a receita MENSAL reaparecer no card (8.9s)
+  ✓   57 tests\e2e\despenca.spec.js:117:3 › Despença › adiciona item à despença e exibe na tabela (1.4s)
+  ✓   58 tests\e2e\despenca.spec.js:130:3 › Despença › somar — adicionar produto já existente soma a quantidade (1.5s)
+  ✓   59 tests\e2e\despenca.spec.js:163:3 › Despença › subtrair — diminui quantidade do item (1.5s)
+  ✓   60 tests\e2e\despenca.spec.js:186:3 › Despença › editar — altera qtdAtual, qtdMinima e unidade (1.4s)
+  ✓   61 tests\e2e\despenca.spec.js:212:3 › Despença › excluir — remove item da lista (1.6s)
+  ✓   62 tests\e2e\despenca.spec.js:234:3 › Despença › filtro — busca por nome filtra a tabela (1.1s)
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+  ✓   63 tests\e2e\login.spec.js:26:3 › Acesso não autenticado › /dashboard sem sessão redireciona para /login (447ms)
+  ✓   64 tests\e2e\login.spec.js:31:3 › Acesso não autenticado › /financeiro/contas-bancarias sem sessão redireciona para /login (781ms)
+  ✓   65 tests\e2e\login.spec.js:36:3 › Acesso não autenticado › /cadastro/financeiro sem sessão redireciona para /login (376ms)
+  ✓   66 tests\e2e\login.spec.js:41:3 › Acesso não autenticado › página de login renderiza campos obrigatórios (322ms)
+  ✓   67 tests\e2e\login.spec.js:48:3 › Acesso não autenticado › formulário de login contém campo CSRF oculto (342ms)
+  ✓   68 tests\e2e\login.spec.js:56:3 › Acesso não autenticado › token CSRF do formulário de login é único por sessão (750ms)
+  ✓   69 tests\e2e\login.spec.js:75:3 › Acesso não autenticado › login com credenciais inválidas exibe mensagem de erro genérica (840ms)
+  ✘   70 tests\e2e\login.spec.js:89:3 › Acesso não autenticado › login com senha errada decrementa tentativas restantes (5.9s)
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+  ✓   71 tests\e2e\login.spec.js:100:3 › Acesso não autenticado › login com credenciais válidas redireciona para /dashboard (2.2s)
+  ✓   72 tests\e2e\login.spec.js:108:3 › Acesso não autenticado › /login com sessão ativa redireciona para /dashboard (já autenticado) (1.7s)
+  ✓   73 tests\e2e\login.spec.js:125:3 › Sessão autenticada › página protegida contém meta tag csrf-token (707ms)
+  ✓   74 tests\e2e\login.spec.js:133:3 › Sessão autenticada › /cadastro/financeiro contém meta tag csrf-token (626ms)
+  ✓   75 tests\e2e\login.spec.js:139:3 › Sessão autenticada › AJAX sem token CSRF retorna 403 (596ms)
+  ✓   76 tests\e2e\login.spec.js:155:3 › Sessão autenticada › AJAX com token CSRF válido não retorna 403 (660ms)
+  ✓   77 tests\e2e\login.spec.js:197:3 › Logout › logout redireciona para /login (1.1s)
+  ✓   78 tests\e2e\login.spec.js:203:3 › Logout › após logout /dashboard redireciona para /login (1.2s)
+  ✓   79 tests\e2e\mercados-produtos.spec.js:69:3 › CRUD Mercados › cria um novo mercado e exibe na tabela (1.1s)
+  ✓   80 tests\e2e\mercados-produtos.spec.js:82:3 › CRUD Mercados › campo nome é required — não submete vazio (1.5s)
+  ✓   81 tests\e2e\mercados-produtos.spec.js:87:3 › CRUD Mercados › exibe erro ao criar mercado com nome duplicado (829ms)
   ✓   82 tests\e2e\mercados-produtos.spec.js:102:3 › CRUD Mercados › edita nome do mercado via modal (1.8s)
-  ✓   83 tests\e2e\mercados-produtos.spec.js:129:3 › CRUD Mercados › exclui mercado via modal de confirmação e remove da tabela (1.7s)
-  ✓   84 tests\e2e\mercados-produtos.spec.js:153:3 › CRUD Mercados › modal de exclusão exibe nome correto e cancela sem excluir (2.3s)
-  ✓   85 tests\e2e\mercados-produtos.spec.js:193:3 › CRUD Produtos › cria um novo produto sem unidade e exibe na tabela (1.1s)
-  ✓   86 tests\e2e\mercados-produtos.spec.js:206:3 › CRUD Produtos › cria produto com unidade e exibe na tabela (1.1s)
-  ✓   87 tests\e2e\mercados-produtos.spec.js:221:3 › CRUD Produtos › campo nome é required — não submete vazio (512ms)
+  ✓   83 tests\e2e\mercados-produtos.spec.js:129:3 › CRUD Mercados › exclui mercado via modal de confirmação e remove da tabela (1.9s)
+  ✓   84 tests\e2e\mercados-produtos.spec.js:153:3 › CRUD Mercados › modal de exclusão exibe nome correto e cancela sem excluir (1.9s)
+  ✓   85 tests\e2e\mercados-produtos.spec.js:193:3 › CRUD Produtos › cria um novo produto sem unidade e exibe na tabela (1.2s)
+  ✓   86 tests\e2e\mercados-produtos.spec.js:206:3 › CRUD Produtos › cria produto com unidade e exibe na tabela (1.3s)
+  ✓   87 tests\e2e\mercados-produtos.spec.js:221:3 › CRUD Produtos › campo nome é required — não submete vazio (692ms)
   ✓   88 tests\e2e\mercados-produtos.spec.js:226:3 › CRUD Produtos › exibe erro ao criar produto com nome duplicado (1.1s)
-  ✓   89 tests\e2e\mercados-produtos.spec.js:241:3 › CRUD Produtos › edita nome e unidade do produto via modal (2.1s)
-  ✓   90 tests\e2e\mercados-produtos.spec.js:269:3 › CRUD Produtos › exclui produto via modal de confirmação e remove da tabela (1.9s)
+  ✓   89 tests\e2e\mercados-produtos.spec.js:241:3 › CRUD Produtos › edita nome e unidade do produto via modal (2.4s)
+  ✓   90 tests\e2e\mercados-produtos.spec.js:269:3 › CRUD Produtos › exclui produto via modal de confirmação e remove da tabela (2.0s)
   ✓   91 tests\e2e\mercados-produtos.spec.js:293:3 › CRUD Produtos › modal de exclusão exibe nome correto e cancela sem excluir (2.3s)
-◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
-  ✓   92 tests\e2e\receitas.spec.js:128:3 › CRUD Receitas › cria uma nova receita e exibe na tabela (1.2s)
-  ✓   93 tests\e2e\receitas.spec.js:137:3 › CRUD Receitas › exibe erro ao tentar criar receita com descrição vazia (560ms)
-  ✓   94 tests\e2e\receitas.spec.js:143:3 › CRUD Receitas › exibe erro ao criar receita com dados inválidos (valor zero) (663ms)
-  ✓   95 tests\e2e\receitas.spec.js:159:3 › CRUD Receitas › edita descrição da receita via modal (2.1s)
-  ✓   96 tests\e2e\receitas.spec.js:186:3 › CRUD Receitas › exclui receita via modal de confirmação e remove da tabela (1.9s)
-  ✓   97 tests\e2e\receitas.spec.js:206:3 › CRUD Receitas › modal de exclusão exibe descrição correta e cancela sem excluir (2.3s)
-  ✓   98 tests\e2e\saude-diario.spec.js:104:3 › Saúde — Diário › página carrega sem erros JS e exibe cards de balanço (964ms)
-  ✓   99 tests\e2e\saude-diario.spec.js:122:3 › Saúde — Diário › registrar exercício via modal e exibir na lista (2.3s)
-  ✓  100 tests\e2e\saude-diario.spec.js:153:3 › Saúde — Diário › remover exercício via botão excluir (1.6s)
-  ✓  101 tests\e2e\saude-diario.spec.js:176:3 › Saúde — Diário › registrar refeição FORA e exibir na lista (2.5s)
-  ✓  102 tests\e2e\saude-diario.spec.js:216:3 › Saúde — Diário › remover refeição via botão excluir (1.8s)
-  ✓  103 tests\e2e\saude-evolucao.spec.js:98:3 › Saúde — Evolução Corporal › página carrega sem erros JS (950ms)
-  ✓  104 tests\e2e\saude-evolucao.spec.js:108:3 › Saúde — Evolução Corporal › registrar nova medida via modal e exibir na tabela (2.3s)
-  ✓  105 tests\e2e\saude-evolucao.spec.js:143:3 › Saúde — Evolução Corporal › editar medida existente atualiza tabela (2.2s)
-  ✓  106 tests\e2e\saude-evolucao.spec.js:177:3 › Saúde — Evolução Corporal › remover medida via botão excluir (2.6s)
-  ✓  107 tests\e2e\saude-evolucao.spec.js:200:3 › Saúde — Evolução Corporal › criar meta de saúde exibe card de meta ativa (2.3s)
-  ✓  108 tests\e2e\saude-evolucao.spec.js:232:3 › Saúde — Evolução Corporal › remover meta ativa exibe alerta de nenhuma meta (1.5s)
-  ✓  109 tests\e2e\toast.spec.js:29:3 › Toast de feedback › container do toast está posicionado no canto inferior direito (816ms)
-  ✓  110 tests\e2e\toast.spec.js:37:3 › Toast de feedback › exibe toast text-bg-success ao criar banco (827ms)
-  ✓  111 tests\e2e\toast.spec.js:50:3 › Toast de feedback › exibe toast text-bg-danger ao criar banco com nome duplicado (717ms)
-  ✓  112 tests\e2e\toast.spec.js:68:3 › Toast de feedback › exibe toast text-bg-warning ao tentar salvar banco com nome vazio (633ms)
-  ✓  113 tests\e2e\toast.spec.js:77:3 › Toast de feedback › exibe toast text-bg-success ao excluir banco (1.7s)
-  ✓  114 tests\e2e\toast.spec.js:96:3 › Toast de feedback › botão de fechar do toast o oculta imediatamente (901ms)
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+  ✓   92 tests\e2e\receitas.spec.js:128:3 › CRUD Receitas › cria uma nova receita e exibe na tabela (1.7s)
+  ✓   93 tests\e2e\receitas.spec.js:137:3 › CRUD Receitas › exibe erro ao tentar criar receita com descrição vazia (708ms)
+  ✓   94 tests\e2e\receitas.spec.js:143:3 › CRUD Receitas › exibe erro ao criar receita com dados inválidos (valor zero) (811ms)
+  ✓   95 tests\e2e\receitas.spec.js:159:3 › CRUD Receitas › edita descrição da receita via modal (2.4s)
+  ✓   96 tests\e2e\receitas.spec.js:186:3 › CRUD Receitas › exclui receita via modal de confirmação e remove da tabela (3.1s)
+  ✓   97 tests\e2e\receitas.spec.js:206:3 › CRUD Receitas › modal de exclusão exibe descrição correta e cancela sem excluir (3.4s)
+  ✓   98 tests\e2e\saude-diario.spec.js:104:3 › Saúde — Diário › página carrega sem erros JS e exibe cards de balanço (1.1s)
+  ✓   99 tests\e2e\saude-diario.spec.js:122:3 › Saúde — Diário › registrar exercício via modal e exibir na lista (2.4s)
+  ✓  100 tests\e2e\saude-diario.spec.js:153:3 › Saúde — Diário › remover exercício via botão excluir (1.9s)
+  ✓  101 tests\e2e\saude-diario.spec.js:176:3 › Saúde — Diário › registrar refeição FORA e exibir na lista (2.8s)
+  ✓  102 tests\e2e\saude-diario.spec.js:216:3 › Saúde — Diário › remover refeição via botão excluir (2.1s)
+  ✓  103 tests\e2e\saude-evolucao.spec.js:98:3 › Saúde — Evolução Corporal › página carrega sem erros JS (928ms)
+  ✓  104 tests\e2e\saude-evolucao.spec.js:108:3 › Saúde — Evolução Corporal › registrar nova medida via modal e exibir na tabela (2.4s)
+  ✓  105 tests\e2e\saude-evolucao.spec.js:143:3 › Saúde — Evolução Corporal › editar medida existente atualiza tabela (2.6s)
+  ✓  106 tests\e2e\saude-evolucao.spec.js:177:3 › Saúde — Evolução Corporal › remover medida via botão excluir (2.3s)
+  ✓  107 tests\e2e\saude-evolucao.spec.js:200:3 › Saúde — Evolução Corporal › criar meta de saúde exibe card de meta ativa (3.4s)
+  ✓  108 tests\e2e\saude-evolucao.spec.js:232:3 › Saúde — Evolução Corporal › remover meta ativa exibe alerta de nenhuma meta (1.7s)
+  ✓  109 tests\e2e\toast.spec.js:29:3 › Toast de feedback › container do toast está posicionado no canto inferior direito (785ms)
+  ✓  110 tests\e2e\toast.spec.js:37:3 › Toast de feedback › exibe toast text-bg-success ao criar banco (835ms)
+  ✓  111 tests\e2e\toast.spec.js:50:3 › Toast de feedback › exibe toast text-bg-danger ao criar banco com nome duplicado (848ms)
+  ✓  112 tests\e2e\toast.spec.js:68:3 › Toast de feedback › exibe toast text-bg-warning ao tentar salvar banco com nome vazio (659ms)
+  ✓  113 tests\e2e\toast.spec.js:77:3 › Toast de feedback › exibe toast text-bg-success ao excluir banco (1.6s)
+  ✓  114 tests\e2e\toast.spec.js:96:3 › Toast de feedback › botão de fechar do toast o oculta imediatamente (841ms)
 
 
   1) tests\e2e\cadastro-financeiro.spec.js:192:3 › Aba Categorias — sem conflito DataTables › filtro Alpine.js funciona após criar categoria (reatividade sem DataTables) 
@@ -146,7 +146,7 @@ Running 114 tests using 1 worker
     Call log:
     [2m  - waiting for locator('input[x-model="nome"]')[22m
     [2m    - locator resolved to 4 elements. Proceeding with the first one: <input type="text" required="" x-model="nome" maxlength="100" id="inputNomeBanco" placeholder="Ex: Itaú" class="form-control shadow-sm"/>[22m
-    [2m    - fill("Cartão E2E 1797228820057")[22m
+    [2m    - fill("Cartão E2E 1797230706155")[22m
     [2m  - attempting fill action[22m
     [2m    2 × waiting for element to be visible, enabled and editable[22m
     [2m      - element is not visible[22m
@@ -156,7 +156,7 @@ Running 114 tests using 1 worker
     [2m      - element is not visible[22m
     [2m    - retrying fill action[22m
     [2m      - waiting 100ms[22m
-    [2m    56 × waiting for element to be visible, enabled and editable[22m
+    [2m    54 × waiting for element to be visible, enabled and editable[22m
     [2m       - element is not visible[22m
     [2m     - retrying fill action[22m
     [2m       - waiting 500ms[22m
@@ -264,7 +264,7 @@ Running 114 tests using 1 worker
 
     Error: locator.click: Test timeout of 30000ms exceeded.
     Call log:
-    [2m  - waiting for locator('main table tbody tr').filter({ hasText: 'Mercado E2E Compras 1797228934580' }).first().locator('button[title="Excluir"]')[22m
+    [2m  - waiting for locator('main table tbody tr').filter({ hasText: 'Mercado E2E Compras 1797230826533' }).first().locator('button[title="Excluir"]')[22m
 
 
       230 |     const linha = page.locator('main table tbody tr')
@@ -325,10 +325,8 @@ Running 114 tests using 1 worker
     Call log:
     [2m  - Expect "toHaveClass" with timeout 5000ms[22m
     [2m  - waiting for locator('#toastHue')[22m
-    [2m    2 × locator resolved to <div role="alert" id="toastHue" aria-atomic="true" aria-live="assertive" class="toast align-items-center border-0">…</div>[22m
-    [2m      - unexpected value "toast align-items-center border-0"[22m
-    [2m    - locator resolved to <div role="alert" id="toastHue" aria-atomic="true" aria-live="assertive" class="toast align-items-center border-0 text-bg-danger fade show showing">…</div>[22m
-    [2m    - unexpected value "toast align-items-center border-0 text-bg-danger fade show showing"[22m
+    [2m    3 × locator resolved to <div role="alert" id="toastHue" aria-atomic="true" aria-live="assertive" class="toast align-items-center border-0 text-bg-danger fade show showing">…</div>[22m
+    [2m      - unexpected value "toast align-items-center border-0 text-bg-danger fade show showing"[22m
     [2m    5 × locator resolved to <div role="alert" id="toastHue" aria-atomic="true" aria-live="assertive" class="toast align-items-center border-0 text-bg-danger fade show">…</div>[22m
     [2m      - unexpected value "toast align-items-center border-0 text-bg-danger fade show"[22m
     [2m    - locator resolved to <div role="alert" id="toastHue" aria-atomic="true" aria-live="assertive" class="toast align-items-center border-0 text-bg-danger fade hide">…</div>[22m
@@ -360,9 +358,7 @@ Running 114 tests using 1 worker
     Call log:
     [2m  - Expect "toHaveClass" with timeout 5000ms[22m
     [2m  - waiting for locator('#toastHue')[22m
-    [2m    - locator resolved to <div role="alert" id="toastHue" aria-atomic="true" aria-live="assertive" class="toast align-items-center border-0">…</div>[22m
-    [2m    - unexpected value "toast align-items-center border-0"[22m
-    [2m    2 × locator resolved to <div role="alert" id="toastHue" aria-atomic="true" aria-live="assertive" class="toast align-items-center border-0 text-bg-danger fade show showing">…</div>[22m
+    [2m    3 × locator resolved to <div role="alert" id="toastHue" aria-atomic="true" aria-live="assertive" class="toast align-items-center border-0 text-bg-danger fade show showing">…</div>[22m
     [2m      - unexpected value "toast align-items-center border-0 text-bg-danger fade show showing"[22m
     [2m    5 × locator resolved to <div role="alert" id="toastHue" aria-atomic="true" aria-live="assertive" class="toast align-items-center border-0 text-bg-danger fade show">…</div>[22m
     [2m      - unexpected value "toast align-items-center border-0 text-bg-danger fade show"[22m
@@ -493,4 +489,4 @@ Running 114 tests using 1 worker
     tests\e2e\contas-bancarias.spec.js:231:3 › Contas Bancárias › excluir movimentação remove a linha da tabela e reduz o saldo 
     tests\e2e\contas-bancarias.spec.js:274:3 › Contas Bancárias › excluir movimentação faz a receita MENSAL reaparecer no card 
     tests\e2e\login.spec.js:89:3 › Acesso não autenticado › login com senha errada decrementa tentativas restantes 
-  103 passed (5.5m)
+  103 passed (6.2m)

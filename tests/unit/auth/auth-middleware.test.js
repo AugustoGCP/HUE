@@ -4,7 +4,7 @@
  * Testa sessionFingerprint e requireAuth sem Express real.
  */
 
-const { sessionFingerprint, requireAuth, requestDiagnostics } = require('../../../middleware/auth')
+const { sessionFingerprint, requireAuth, requestDiagnostics, clientIp } = require('../../../middleware/auth')
 
 const VALID_IP = '127.0.0.1'
 const VALID_UA = 'TestAgent/1.0'
@@ -168,8 +168,10 @@ describe('requestDiagnostics', () => {
       },
     }
 
+    // `ip` reflete clientIp(req) — com X-Forwarded-For presente, é o primeiro IP da cadeia
+    // (5.6.7.8), não o req.ip bruto do Express (ver docs/specs/fingerprint-sessao-atras-de-proxy/).
     expect(requestDiagnostics(req)).toEqual({
-      ip: '1.2.3.4',
+      ip: '5.6.7.8',
       xForwardedFor: '5.6.7.8',
       userAgent: 'UA-X',
     })
@@ -298,5 +300,72 @@ describe('requireAuth — logging diagnóstico', () => {
 
     expect(next).toHaveBeenCalledTimes(1)
     expect(warnSpy).not.toHaveBeenCalled()
+  })
+})
+
+// ─── clientIp ──────────────────────────────────────────────────────────────
+// Fingerprint de sessão atrás de proxy (Render + Cloudflare): req.ip resolve
+// pro balanceador interno (muda a cada requisição) em vez do IP real do
+// cliente (primeira posição de X-Forwarded-For, estável). Ver docs/specs/
+// fingerprint-sessao-atras-de-proxy/.
+
+describe('clientIp', () => {
+  test('X-Forwarded-For com múltiplos hops → retorna o primeiro IP (sem espaço)', () => {
+    const req = { ip: '169.254.1.1', headers: { 'x-forwarded-for': '1.2.3.4, 5.6.7.8, 9.10.11.12' } }
+    expect(clientIp(req)).toBe('1.2.3.4')
+  })
+
+  test('X-Forwarded-For sem espaço após a vírgula → retorna o primeiro IP', () => {
+    const req = { ip: '169.254.1.1', headers: { 'x-forwarded-for': '1.2.3.4,5.6.7.8' } }
+    expect(clientIp(req)).toBe('1.2.3.4')
+  })
+
+  test('X-Forwarded-For com espaços extras → retorna o primeiro IP aparado', () => {
+    const req = { ip: '169.254.1.1', headers: { 'x-forwarded-for': ' 1.2.3.4 , 5.6.7.8' } }
+    expect(clientIp(req)).toBe('1.2.3.4')
+  })
+
+  test('sem header X-Forwarded-For → usa req.ip (REQ-2)', () => {
+    const req = { ip: '127.0.0.1', headers: {} }
+    expect(clientIp(req)).toBe('127.0.0.1')
+  })
+
+  test('X-Forwarded-For vazio → cai para req.ip (REQ-3)', () => {
+    const req = { ip: '127.0.0.1', headers: { 'x-forwarded-for': '' } }
+    expect(clientIp(req)).toBe('127.0.0.1')
+  })
+
+  test('X-Forwarded-For só com espaços → cai para req.ip (REQ-3)', () => {
+    const req = { ip: '127.0.0.1', headers: { 'x-forwarded-for': '   ' } }
+    expect(clientIp(req)).toBe('127.0.0.1')
+  })
+
+  test('X-Forwarded-For com primeiro segmento vazio (",1.2.3.4") → cai para req.ip (REQ-3)', () => {
+    const req = { ip: '127.0.0.1', headers: { 'x-forwarded-for': ',1.2.3.4' } }
+    expect(clientIp(req)).toBe('127.0.0.1')
+  })
+})
+
+// ─── clientIp — consistência entre sessionFingerprint e requestDiagnostics ──
+// REQ-4: a mesma função de resolução de IP deve ser usada nos dois lugares.
+
+describe('clientIp — consistência (REQ-4)', () => {
+  test('clientIp(req) é exatamente o valor usado em requestDiagnostics(req).ip', () => {
+    const req = {
+      ip: '169.254.1.1',
+      headers: {
+        'x-forwarded-for': '1.2.3.4, 5.6.7.8, 9.10.11.12',
+        'user-agent': 'Chrome/100',
+      },
+    }
+
+    expect(requestDiagnostics(req).ip).toBe(clientIp(req))
+  })
+
+  test('sessionFingerprint muda quando o primeiro IP de X-Forwarded-For muda (mesmo UA)', () => {
+    const reqA = { ip: '169.254.1.1', headers: { 'x-forwarded-for': 'A, proxy1', 'user-agent': 'Chrome/100' } }
+    const reqB = { ip: '169.254.1.1', headers: { 'x-forwarded-for': 'B, proxy1', 'user-agent': 'Chrome/100' } }
+
+    expect(sessionFingerprint(reqA)).not.toBe(sessionFingerprint(reqB))
   })
 })
